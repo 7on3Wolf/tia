@@ -1,0 +1,6 @@
+{
+  "name": "Kejutan Spesial untuk Tia ✨",
+  "description": "Halaman web interaktif kejutan ulang tahun bertema kawaii pastel scrapbook dengan alur kunci waktu dan surat isi hati.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

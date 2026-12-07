@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kejutan Spesial untuk Tia ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --matcha-soft: #E3F1E4;
+      --matcha-dark: #6B9E78;
+      --blush-pink: #FFE2E8;
+      --pink-accent: #FF8FA3;
+      --butter-yellow: #FFF3C4;
+      --ink-brown: #4A3B32;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#D8E8D9 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: var(--ink-brown);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-handwriting {
+      font-family: 'Patrick Hand', cursive;
+    }
+
+    .kawaii-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink-brown);
+      border-radius: 28px;
+      box-shadow: 6px 6px 0px var(--ink-brown);
+      transition: transform 0.2s ease;
+    }
+
+    .kawaii-btn {
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0px var(--ink-brown);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .kawaii-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink-brown);
+    }
+
+    .kawaii-input {
+      border: 2.5px solid var(--ink-brown);
+      border-radius: 16px;
+      background-color: #FFFDF9;
+      transition: all 0.2s ease;
+    }
+
+    .kawaii-input:focus {
+      outline: none;
+      background-color: #FFF8E7;
+      box-shadow: 3px 3px 0px var(--pink-accent);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 110px;
+      height: 28px;
+      background-color: rgba(255, 182, 193, 0.75);
+      border-left: 2px dashed rgba(74, 59, 50, 0.3);
+      border-right: 2px dashed rgba(74, 59, 50, 0.3);
+      z-index: 10;
+    }
+
+    .lined-paper {
+      background-color: #FFFDF8;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        #E6DFD3 31px,
+        #E6DFD3 32px
+      );
+      line-height: 32px;
+      padding-top: 6px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes flameFlicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.12) rotate(3deg); }
+    }
+
+    .candle-flame {
+      transform-origin: bottom center;
+      animation: flameFlicker 0.8s ease-in-out infinite;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-4 pb-20">
+
+  <!-- Header Badge -->
+  <header class="w-full max-w-md flex justify-center mt-2 mb-4">
+    <div class="bg-[#FFF3C4] border-2 border-[#4A3B32] rounded-full px-4 py-1.5 text-xs font-bold tracking-wide shadow-[3px_3px_0px_#4A3B32] flex items-center gap-1.5">
+      <span>🐰</span>
+      <span>EDISI SPESIAL • 08 DESEMBER</span>
+      <span>✨</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-md my-auto">
+
+    <!-- ==================== PAGE 1: LOGIN ==================== -->
+    <section id="page-login" class="kawaii-card p-6 relative fade-in">
+      <div class="washi-tape"></div>
+
+      <!-- Mascot: Peeking Bunny -->
+      <div class="flex justify-center mt-2 mb-3 animate-float">
+        <svg width="110" height="95" viewBox="0 0 120 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ears -->
+          <rect x="34" y="8" width="16" height="42" rx="8" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <rect x="38" y="14" width="8" height="28" rx="4" fill="#FFC2D1"/>
+          <rect x="70" y="8" width="16" height="42" rx="8" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <rect x="74" y="14" width="8" height="28" rx="4" fill="#FFC2D1"/>
+          <!-- Head -->
+          <ellipse cx="60" cy="66" rx="36" ry="30" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Cheeks -->
+          <ellipse cx="38" cy="70" rx="6" ry="4" fill="#FFB3C6"/>
+          <ellipse cx="82" cy="70" rx="6" ry="4" fill="#FFB3C6"/>
+          <!-- Eyes -->
+          <circle cx="46" cy="62" r="3.5" fill="#4A3B32"/>
+          <circle cx="47" cy="61" r="1.2" fill="#FFFFFF"/>
+          <circle cx="74" cy="62" r="3.5" fill="#4A3B32"/>
+          <circle cx="75" cy="61" r="1.2" fill="#FFFFFF"/>
+          <!-- Nose & Mouth -->
+          <ellipse cx="60" cy="68" rx="3" ry="2" fill="#FF8FA3"/>
+          <path d="M55 72C57 74.5 60 72 60 72C60 72 63 74.5 65 72" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Paws -->
+          <ellipse cx="42" cy="94" rx="10" ry="7" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <ellipse cx="78" cy="94" rx="10" ry="7" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+        </svg>
+      </div>
+
+      <div class="text-center mb-5">
+        <h1 class="text-2xl font-bold text-[#4A3B32]">Eits, Berhenti Dulu! 🛑</h1>
+        <p class="text-sm text-[#6E5D53] mt-1">
+          Halaman rahasia ini cuma bisa dibuka sama orang yang ulang tahun hari ini.
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5 ml-1">Username</label>
+          <input type="text" id="input-username" placeholder="Masukkan username..." required
+            class="kawaii-input w-full px-4 py-3 text-sm font-bold" autocomplete="off" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5 ml-1">Password</label>
+          <input type="password" id="input-password" placeholder="Masukkan password..." required
+            class="kawaii-input w-full px-4 py-3 text-sm font-bold" />
+        </div>
+
+        <p id="login-error" class="hidden text-xs font-bold text-[#E63946] bg-[#FFE2E8] border-2 border-[#4A3B32] rounded-xl p-2.5 text-center">
+          Ups! Username atau password-nya salah nih 🙈 Coba cek lagi ya.
+        </p>
+
+        <button type="submit" class="kawaii-btn w-full bg-[#A8D5BA] hover:bg-[#95C9AA] text-[#4A3B32] py-3.5 text-base mt-2">
+          Masuk Sekarang ✨
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== PAGE 2: UCAPAN & KUE ==================== -->
+    <section id="page-greeting" class="hidden kawaii-card p-6 relative fade-in">
+      <div class="washi-tape" style="background-color: rgba(168, 213, 186, 0.8);"></div>
+
+      <!-- Mascot: Party Hat Bunny -->
+      <div class="flex justify-center mt-2 mb-2 animate-float">
+        <svg width="115" height="105" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ears -->
+          <rect x="32" y="16" width="15" height="38" rx="7.5" transform="rotate(-12 32 16)" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <rect x="74" y="14" width="15" height="38" rx="7.5" transform="rotate(12 74 14)" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Party Hat -->
+          <polygon points="60,4 46,36 74,36" fill="#FF8FA3" stroke="#4A3B32" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="60" cy="4" r="4.5" fill="#FFF3C4" stroke="#4A3B32" stroke-width="2.5"/>
+          <!-- Head -->
+          <ellipse cx="60" cy="66" rx="36" ry="30" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Cheeks -->
+          <ellipse cx="38" cy="70" rx="6" ry="4" fill="#FFB3C6"/>
+          <ellipse cx="82" cy="70" rx="6" ry="4" fill="#FFB3C6"/>
+          <!-- Happy Eyes -->
+          <path d="M42 63C44 59 48 59 50 63" stroke="#4A3B32" stroke-width="3" stroke-linecap="round"/>
+          <path d="M70 63C72 59 76 59 78 63" stroke="#4A3B32" stroke-width="3" stroke-linecap="round"/>
+          <!-- Smile -->
+          <ellipse cx="60" cy="68" rx="3" ry="2" fill="#FF8FA3"/>
+          <path d="M54 73C56 77 64 77 66 73" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="text-center">
+        <span class="inline-block bg-[#FFE2E8] border-2 border-[#4A3B32] rounded-full px-3 py-0.5 text-xs font-extrabold mb-2">
+          🎉 HAPPY BIRTHDAY TIA! 🎉
+        </span>
+        <h2 class="text-2xl font-bold text-[#4A3B32]">Selamat Ulang Tahun! 🎂</h2>
+        <p class="text-sm text-[#5C4B42] mt-2 leading-relaxed">
+          Semoga di umur yang baru ini semua urusanmu dilancarkan, makin sehat, makin sabar ngadepin hal-hal random di sekitar kamu, dan semua hal baik pelan-pelan tercapai ya.
+        </p>
+      </div>
+
+      <!-- Interactive Cake Box -->
+      <div class="mt-5 bg-[#FFF8E7] border-2 border-[#4A3B32] rounded-2xl p-4 text-center">
+        <p id="cake-instruction" class="text-xs font-extrabold text-[#4A3B32] mb-2">
+          👇 Tap kuenya buat tiup lilin dulu!
+        </p>
+
+        <button id="cake-btn" type="button" class="mx-auto block focus:outline-none transition-transform hover:scale-105 active:scale-95">
+          <svg width="130" height="105" viewBox="0 0 140 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Flame -->
+            <g id="candle-flame" class="candle-flame">
+              <path d="M70 10C70 10 62 20 62 26C62 30.4 65.6 34 70 34C74.4 34 78 30.4 78 26C78 20 70 10 70 10Z" fill="#FFB703" stroke="#4A3B32" stroke-width="2.5"/>
+              <ellipse cx="70" cy="27" rx="3" ry="4.5" fill="#FFF3C4"/>
+            </g>
+            <!-- Candle -->
+            <rect x="65" y="34" width="10" height="22" rx="3" fill="#FF8FA3" stroke="#4A3B32" stroke-width="2.5"/>
+            <!-- Cake Top Layer -->
+            <rect x="34" y="56" width="72" height="22" rx="10" fill="#FFE2E8" stroke="#4A3B32" stroke-width="3"/>
+            <!-- Frosting drips -->
+            <path d="M36 66C41 72 47 72 52 66C57 72 63 72 68 66C73 72 79 72 84 66C89 72 95 72 104 66" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Cake Bottom Layer -->
+            <rect x="24" y="76" width="92" height="26" rx="10" fill="#E3F1E4" stroke="#4A3B32" stroke-width="3"/>
+            <!-- Plate -->
+            <rect x="14" y="102" width="112" height="7" rx="3.5" fill="#FFF3C4" stroke="#4A3B32" stroke-width="2.5"/>
+          </svg>
+        </button>
+
+        <p id="wish-message" class="hidden text-xs font-bold text-[#4C7A57] mt-2">
+          Yeay! Lilinnya udah mati ✨ Sekarang tombol di bawah udah kebuka!
+        </p>
+      </div>
+
+      <button id="btn-to-gate" disabled
+        class="kawaii-btn w-full bg-[#E5E5E5] text-[#8E8E8E] py-3.5 text-sm mt-5 cursor-not-allowed">
+        🔒 Tiup Lilin Dulu Buat Lanjut
+      </button>
+    </section>
+
+    <!-- ==================== PAGE 3: GERBANG JAM 23.00 ==================== -->
+    <section id="page-gate" class="hidden kawaii-card p-6 relative fade-in">
+      <div class="washi-tape" style="background-color: rgba(255, 243, 196, 0.9);"></div>
+
+      <!-- Mascot: Sleepy Nightcap Bunny -->
+      <div class="flex justify-center mt-2 mb-3 animate-float">
+        <svg width="115" height="100" viewBox="0 0 120 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Nightcap -->
+          <path d="M40 36C42 14 76 10 92 28C82 32 76 38 76 38H40V36Z" fill="#90DBF4" stroke="#4A3B32" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="94" cy="29" r="5" fill="#FFF3C4" stroke="#4A3B32" stroke-width="2.5"/>
+          <!-- Ears -->
+          <rect x="30" y="34" width="14" height="32" rx="7" transform="rotate(-25 30 34)" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Head -->
+          <ellipse cx="60" cy="64" rx="35" ry="29" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Cheeks -->
+          <ellipse cx="38" cy="68" rx="6" ry="4" fill="#FFB3C6"/>
+          <ellipse cx="82" cy="68" rx="6" ry="4" fill="#FFB3C6"/>
+          <!-- Sleepy Eyes -->
+          <path d="M42 62C44 65 48 65 50 62" stroke="#4A3B32" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M70 62C72 65 76 65 78 62" stroke="#4A3B32" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Mouth -->
+          <circle cx="60" cy="71" r="3" fill="#FF8FA3" stroke="#4A3B32" stroke-width="2"/>
+          <!-- Zzz -->
+          <text x="92" y="52" fill="#4A3B32" font-family="Fredoka" font-weight="700" font-size="14">Zzz</text>
+        </svg>
+      </div>
+
+      <!-- STATE A: LOCKED BEFORE 23:00 -->
+      <div id="gate-locked-view" class="text-center">
+        <span class="inline-block bg-[#FFF3C4] border-2 border-[#4A3B32] rounded-full px-3 py-0.5 text-xs font-extrabold mb-2">
+          ⏳ RUANG RAHASIA TERKUNCI WAKTU
+        </span>
+        <h2 class="text-xl font-bold text-[#4A3B32]">Belum Jam 11 Malam Nih! 🌙</h2>
+        <p class="text-xs text-[#6E5D53] mt-1.5 leading-relaxed">
+          Bagian terakhir ini berisi sesuatu yang pengen aku sampaikan khusus di penghujung hari ulang tahunmu. Balik lagi tepat pukul <b>23.00 WIB</b> ya!
+        </p>
+
+        <div class="my-5 bg-[#E3F1E4] border-2 border-[#4A3B32] rounded-2xl p-4">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#4C7A57]">Hitung Mundur Menuju 23:00 WIB</p>
+          <div id="countdown-display" class="font-fredoka text-3xl font-bold text-[#4A3B32] mt-1 tracking-wider">
+            00 : 00 : 00
+          </div>
+          <p id="current-time-label" class="text-[11px] font-semibold text-[#5C4B42] mt-1">
+            Waktu sekarang: --:-- WIB
+          </p>
+        </div>
+      </div>
+
+      <!-- STATE B: UNLOCKED AT >= 23:00 -->
+      <div id="gate-unlocked-view" class="hidden text-center">
+        <span class="inline-block bg-[#A8D5BA] border-2 border-[#4A3B32] rounded-full px-3 py-0.5 text-xs font-extrabold mb-2">
+          🔓 GERBANG WAKTU TERBUKA!
+        </span>
+        <h2 class="text-xl font-bold text-[#4A3B32]">Udah Jam 11 Malam ✨</h2>
+        <p class="text-xs text-[#5C4B42] mt-1.5 leading-relaxed">
+          Satu langkah lagi! Biar halaman isi hatinya kebuka, kamu harus <b>minta kode rahasianya ke aku</b> dulu lewat WhatsApp.
+        </p>
+
+        <!-- Copy WA Message Button -->
+        <button id="btn-copy-wa" type="button"
+          class="kawaii-btn w-full bg-[#FFF3C4] hover:bg-[#FCE89C] text-[#4A3B32] py-2.5 px-3 text-xs mt-4 flex items-center justify-center gap-2">
+          <span>📋</span>
+          <span id="copy-wa-text">Salin Pesan Minta Kode ke WhatsApp</span>
+        </button>
+
+        <!-- Secret Code Input -->
+        <form id="secret-code-form" class="mt-4 text-left">
+          <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5 ml-1">Masukkan Kode Rahasia</label>
+          <input type="text" id="input-secret-code" placeholder="Ketik kode dari aku di sini..." required
+            class="kawaii-input w-full px-4 py-3 text-sm font-bold uppercase text-center tracking-widest" autocomplete="off" />
+
+          <p id="code-error" class="hidden text-xs font-bold text-[#E63946] bg-[#FFE2E8] border-2 border-[#4A3B32] rounded-xl p-2 text-center mt-2.5">
+            Kodenya belum pas nih 😜 Chat aku dulu buat minta kodenya!
+          </p>
+
+          <button type="submit" class="kawaii-btn w-full bg-[#FF8FA3] hover:bg-[#FF758F] text-[#4A3B32] py-3.5 text-base mt-3">
+            Buka Surat Isi Hati 💌
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: ISI HATI ==================== -->
+    <section id="page-letter" class="hidden kawaii-card p-6 relative fade-in">
+      <div class="washi-tape" style="background-color: rgba(255, 143, 163, 0.75);"></div>
+
+      <!-- Mascot: Bunny Holding Love Letter -->
+      <div class="flex justify-center mt-1 mb-2 animate-float">
+        <svg width="110" height="95" viewBox="0 0 120 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ears -->
+          <rect x="36" y="6" width="14" height="38" rx="7" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <rect x="70" y="6" width="14" height="38" rx="7" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Head -->
+          <ellipse cx="60" cy="56" rx="33" ry="27" fill="#FFFFFF" stroke="#4A3B32" stroke-width="3"/>
+          <!-- Cheeks -->
+          <ellipse cx="40" cy="60" rx="5.5" ry="3.5" fill="#FFB3C6"/>
+          <ellipse cx="80" cy="60" rx="5.5" ry="3.5" fill="#FFB3C6"/>
+          <!-- Eyes -->
+          <circle cx="47" cy="53" r="3.2" fill="#4A3B32"/>
+          <circle cx="73" cy="53" r="3.2" fill="#4A3B32"/>
+          <!-- Smile -->
+          <path d="M55 62C57 65 63 65 65 62" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Envelope -->
+          <rect x="34" y="70" width="52" height="32" rx="6" fill="#FFE2E8" stroke="#4A3B32" stroke-width="3"/>
+          <path d="M35 72L60 88L85 72" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M60 83C58 80 54 81 54 84C54 87 60 91 60 91C60 91 66 87 66 84C66 81 62 80 60 83Z" fill="#FF4D6D"/>
+        </svg>
+      </div>
+
+      <div class="text-center mb-3">
+        <h2 id="letter-title" class="text-xl font-bold text-[#4A3B32]">Untuk Tia, di Penghujung Hari 💌</h2>
+      </div>
+
+      <!-- Lined Scrapbook Letter -->
+      <div class="lined-paper border-2 border-[#4A3B32] rounded-2xl p-4 text-left shadow-inner max-h-80 overflow-y-auto">
+        <div id="letter-content" class="font-handwriting text-lg text-[#3D3028] whitespace-pre-line"></div>
+      </div>
+
+      <!-- Reaction Buttons -->
+      <div class="mt-5">
+        <p class="text-center text-xs font-extrabold text-[#6E5D53] mb-2.5">Udah selesai bacanya? Pilih reaksi kamu:</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="triggerReaction('Salting dikit 🙈')"
+            class="kawaii-btn bg-[#FFE2E8] hover:bg-[#FFD1DC] text-[#4A3B32] py-2.5 px-3 text-xs">
+            Salting dikit 🙈
+          </button>
+          <button type="button" onclick="triggerReaction('Makasih ya 😊')"
+            class="kawaii-btn bg-[#E3F1E4] hover:bg-[#D0E8D2] text-[#4A3B32] py-2.5 px-3 text-xs">
+            Makasih ya 😊
+          </button>
+        </div>
+        <p id="reaction-feedback" class="hidden text-center text-xs font-bold text-[#4A3B32] bg-[#FFF3C4] border-2 border-[#4A3B32] rounded-xl p-2.5 mt-3">
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Simulation Footer Bar (Hapus bagian ini sebelum hosting final jika tidak diperlukan) -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t-2 border-[#4A3B32] px-4 py-2 flex items-center justify-between text-xs z-50">
+    <span class="font-bold text-[#6E5D53]">Mode Preview:</span>
+    <button id="btn-toggle-sim" type="button"
+      class="bg-[#FFF3C4] border-2 border-[#4A3B32] rounded-full px-3 py-1 font-extrabold text-[#4A3B32] shadow-[2px_2px_0px_#4A3B32] active:translate-y-0.5">
+      Simulasi Jam 23:00: OFF
+    </button>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA (Silakan ubah username, password, kode, & surat di sini)
+    // =========================================================================
+    const CONFIG = {
+      username: "tia",
+      password: "0812",
+      targetHour: 23, // Jam buka gerbang (23 = 23:00 / 11 malam)
+      secretCode: "RAHASIA11",
+      waCopyMessage: "Hai, udah jam 11 malam nih. Minta kode rahasia buat buka halaman terakhirnya dong 🙈",
+      letterTitle: "Untuk Tia, di Penghujung Hari 💌",
+      letterBody: `Hai Tia, selamat ulang tahun sekali lagi ya.\n\nKalau kamu udah sampai di halaman ini, berarti udah jam 11 malam dan kamu udah berhasil ngelewatin semua kunci yang aku buat.\n\nAku sengaja bikin halaman terpisah ini karena ada hal yang pengen aku sampaikan dengan jujur, tanpa perlu bikin kamu salah tingkah atau ngerasa terbebani.\n\nDari awal kita sering ngobrol dan tektokan tiap hari, aku makin sadar kalau aku nyaman banget sama cara kamu berpikir, perhatian-perhatian kecil kamu yang kelihatan cuek tapi peduli, dan semua obrolan random kita.\n\nAku suka sama kamu, Tia. Aku pengen kenal kamu lebih jauh dan ada di dekat kamu dengan cara yang baik dan serius, tanpa buru-buru.\n\nKamu nggak perlu langsung jawab sekarang kok. Nikmati aja sisa hari ulang tahunmu malam ini dengan tenang. Makasih udah mau baca sampai akhir ya 😊`
+    };
+
+    // State Aplikasi
+    let isCandleBlown = false;
+    let isSimulated23 = false;
+    let timerInterval = null;
+
+    // Inisialisasi Konten Surat
+    document.getElementById("letter-title").textContent = CONFIG.letterTitle;
+    document.getElementById("letter-content").textContent = CONFIG.letterBody;
+
+    // Helper Navigasi Halaman
+    function showPage(pageId) {
+      ["page-login", "page-greeting", "page-gate", "page-letter"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(pageId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 1. Logika Halaman Login
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const userVal = document.getElementById("input-username").value.trim().toLowerCase();
+      const passVal = document.getElementById("input-password").value.trim();
+      const errorEl = document.getElementById("login-error");
+
+      if (userVal === CONFIG.username.toLowerCase() && passVal === CONFIG.password) {
+        errorEl.classList.add("hidden");
+        showPage("page-greeting");
+        confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
+      } else {
+        errorEl.classList.remove("hidden");
+      }
+    });
+
+    // 2. Logika Tiup Lilin Kue Ulang Tahun
+    document.getElementById("cake-btn").addEventListener("click", function () {
+      if (isCandleBlown) return;
+      isCandleBlown = true;
+
+      document.getElementById("candle-flame").style.display = "none";
+      document.getElementById("cake-instruction").textContent = "Hore! Lilinnya udah ditiup 🎂✨";
+      document.getElementById("wish-message").classList.remove("hidden");
+
+      const nextBtn = document.getElementById("btn-to-gate");
+      nextBtn.disabled = false;
+      nextBtn.className = "kawaii-btn w-full bg-[#A8D5BA] hover:bg-[#95C9AA] text-[#4A3B32] py-3.5 text-sm mt-5 cursor-pointer";
+      nextBtn.textContent = "Lanjut ke Halaman Rahasia ➡️";
+
+      confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
+    });
+
+    document.getElementById("btn-to-gate").addEventListener("click", function () {
+      if (!isCandleBlown) return;
+      showPage("page-gate");
+      startGateClock();
+    });
+
+    // 3. Logika Pengunci Waktu Pukul 23:00 WIB
+    function updateGateState() {
+      const now = new Date();
+      const currentHour = now.getHours();
+      const isUnlocked = isSimulated23 || currentHour >= CONFIG.targetHour;
+
+      const lockedView = document.getElementById("gate-locked-view");
+      const unlockedView = document.getElementById("gate-unlocked-view");
+
+      if (isUnlocked) {
+        lockedView.classList.add("hidden");
+        unlockedView.classList.remove("hidden");
+      } else {
+        lockedView.classList.remove("hidden");
+        unlockedView.classList.add("hidden");
+
+        // Hitung mundur ke jam target (23:00:00 hari ini)
+        const targetTime = new Date(now);
+        targetTime.setHours(CONFIG.targetHour, 0, 0, 0);
+        const diff = Math.max(0, targetTime - now);
+
+        const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, "0");
+        const mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
+        const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
+
+        document.getElementById("countdown-display").textContent = `${hrs} : ${mins} : ${secs}`;
+        const nowStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("current-time-label").textContent = `Waktu sekarang: ${nowStr} WIB`;
+      }
+    }
+
+    function startGateClock() {
+      updateGateState();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateGateState, 1000);
+    }
+
+    // Tombol Salin Pesan WhatsApp
+    document.getElementById("btn-copy-wa").addEventListener("click", function () {
+      navigator.clipboard.writeText(CONFIG.waCopyMessage).then(() => {
+        const label = document.getElementById("copy-wa-text");
+        label.textContent = "Pesan Tersalin! Tinggal Paste di WA ✅";
+        setTimeout(() => {
+          label.textContent = "Salin Pesan Minta Kode ke WhatsApp";
+        }, 3000);
+      });
+    });
+
+    // Validasi Kode Rahasia Jam 23.00
+    document.getElementById("secret-code-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const codeInput = document.getElementById("input-secret-code").value.trim().toUpperCase();
+      const errorEl = document.getElementById("code-error");
+
+      if (codeInput === CONFIG.secretCode.toUpperCase()) {
+        errorEl.classList.add("hidden");
+        if (timerInterval) clearInterval(timerInterval);
+        showPage("page-letter");
+        confetti({ particleCount: 100, spread: 90, origin: { y: 0.5 } });
+      } else {
+        errorEl.classList.remove("hidden");
+      }
+    });
+
+    // 4. Tombol Reaksi Halaman Surat
+    function triggerReaction(reactionText) {
+      const feedback = document.getElementById("reaction-feedback");
+      feedback.textContent = `Tercatat: "${reactionText}" — Jangan lupa kabarin aku di WA ya! 🐰✨`;
+      feedback.classList.remove("hidden");
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+    }
+
+    // Toggle Simulasi Jam 23:00
+    document.getElementById("btn-toggle-sim").addEventListener("click", function () {
+      isSimulated23 = !isSimulated23;
+      this.textContent = `Simulasi Jam 23:00: ${isSimulated23 ? "ON" : "OFF"}`;
+      this.style.backgroundColor = isSimulated23 ? "#A8D5BA" : "#FFF3C4";
+      updateGateState();
+    });
+  </script>
+</body>
+</html>

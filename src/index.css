@@ -1,0 +1,456 @@
+@import "tailwindcss";
+
+:root {
+  --bone-white: #FCF9F2;
+  --cream-sheet: #F6EFE2;
+  --desk-cream: #EFE1D8;
+  --ink-espresso: #3A271E;
+  --ink-sepia: #6A4D3E;
+  --rose-ink: #A84A44;
+  --gold-antique: #C49B66;
+  --rose-gold: #CE8D84;
+  --blush-pastel: #F7DDE3;
+  --sage-soft: #54704F;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--desk-cream);
+  color: var(--ink-espresso);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+.font-romantic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Warm pastel cream desk surface behind the 3D paper stack */
+.romance-page-outer {
+  background-color: var(--desk-cream);
+  background-image:
+    radial-gradient(circle at 46% 40%, rgba(255, 250, 248, 0.72) 0%, rgba(235, 214, 210, 0.58) 55%, rgba(218, 194, 184, 0.72) 100%);
+  overscroll-behavior: none;
+}
+
+/* Underlying 3D stacked paper layers visible along right and bottom outer edges */
+.paper-stack-back-2 {
+  background-color: #EDE1CD;
+  border: 1px solid #C0A580;
+  border-radius: 6px 18px 18px 6px;
+  box-shadow: 0 18px 34px -10px rgba(58, 39, 30, 0.36);
+}
+
+.paper-stack-back-1 {
+  background-color: #F4EBDC;
+  border: 1px solid #CBB28E;
+  border-radius: 6px 18px 18px 6px;
+  box-shadow: 0 6px 14px -4px rgba(58, 39, 30, 0.22);
+}
+
+/* Top ruled book paper sheet */
+.book-sheet-top {
+  background-color: var(--bone-white);
+  background-image:
+    /* Subtle book-spine curvature shadow on left */
+    linear-gradient(
+      to right,
+      rgba(106, 77, 62, 0.12) 0%,
+      rgba(106, 77, 62, 0.03) 3.8%,
+      transparent 10%,
+      transparent 96%,
+      rgba(106, 77, 62, 0.04) 100%
+    ),
+    /* Soft warm paper tone gradient */
+    radial-gradient(
+      ellipse at 52% 45%,
+      rgba(255, 254, 250, 0.72) 0%,
+      rgba(248, 240, 226, 0.45) 100%
+    ),
+    /* Authentic notebook/book horizontal ruled lines every 30px */
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 29px,
+      rgba(128, 102, 82, 0.22) 29px,
+      rgba(128, 102, 82, 0.22) 30px
+    );
+  background-position: 0 0, 0 0, 0 18px;
+  border: 1px solid #CBB28E;
+  border-left: 2.5px solid #B59264;
+  border-radius: 6px 18px 18px 6px;
+  box-shadow:
+    inset 1.5px 1.5px 0px rgba(255, 255, 255, 0.95),
+    inset 0 0 28px rgba(168, 128, 86, 0.06),
+    2px 3px 8px rgba(58, 39, 30, 0.16);
+}
+
+/* Clean & Cute Pastel Book Paper Cover (Soft Pink, Cream/Ivory & Rose Gold) */
+.book-cover-top {
+  background-color: #F8E3E7;
+  background-image:
+    /* Subtle spine hinge groove & soft pastel cream-blush illumination */
+    linear-gradient(
+      to right,
+      rgba(134, 82, 92, 0.18) 0%,
+      rgba(134, 82, 92, 0.04) 5%,
+      transparent 9.5%,
+      rgba(134, 82, 92, 0.12) 10.4%,
+      rgba(255, 252, 249, 0.52) 11.2%,
+      transparent 15%,
+      transparent 93%,
+      rgba(168, 114, 122, 0.1) 100%
+    ),
+    radial-gradient(
+      ellipse at 52% 44%,
+      rgba(255, 252, 249, 0.9) 0%,
+      rgba(251, 236, 239, 0.76) 56%,
+      rgba(241, 212, 220, 0.8) 100%
+    );
+  border: 1.5px solid #D9B1B9;
+  border-left: 2.5px solid #C08C96;
+  border-radius: 6px 18px 18px 6px;
+  box-shadow:
+    inset 1.5px 1.5px 0px rgba(255, 253, 251, 0.94),
+    2px 6px 16px rgba(92, 54, 60, 0.18);
+  contain: layout style paint;
+}
+
+.book-sheet-top {
+  contain: layout style paint;
+}
+
+/* Dusty rose satin bookmark ribbon peeking from bottom edge of cover */
+.silk-ribbon-bookmark {
+  background: linear-gradient(
+    to right,
+    #B46977 0%,
+    #D88D9A 44%,
+    #E7AAB4 58%,
+    #BE7381 100%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+
+/* 3D punched binder hole showing stacked desk/paper depth */
+.book-punch-hole {
+  background: radial-gradient(circle at 58% 60%, #D2BE9B 0%, #B4966C 68%, #8F724D 100%);
+  border: 1px solid rgba(92, 65, 44, 0.52);
+  box-shadow:
+    inset 1.5px 2px 3.5px rgba(45, 29, 20, 0.52),
+    1px 1px 0px rgba(255, 255, 255, 0.92);
+}
+
+/* Lightweight GPU-Composited 3D Book Flip Stage */
+.book-stage-3d {
+  perspective: 1400px;
+  perspective-origin: center center;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.book-leaf-3d {
+  transform-origin: 18px center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 640px) {
+  .book-leaf-3d {
+    transform-origin: 24px center;
+  }
+}
+
+.book-leaf-transition {
+  transition:
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-shadow-transition {
+  transition: opacity 860ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bookLockedNudge {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  28% {
+    transform: translate3d(-7px, 0, 0);
+  }
+  65% {
+    transform: translate3d(3px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.book-locked-nudge {
+  animation: bookLockedNudge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scrapbook pasted photo card & plaster tape accents */
+.scrapbook-cake-card {
+  background-color: #FFFDF8;
+  background-image: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(246, 237, 222, 0.65) 100%
+  );
+  border: 1px solid #D8C4A4;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 4px rgba(58, 39, 30, 0.14),
+    4px 8px 18px -4px rgba(58, 39, 30, 0.24);
+}
+
+.scrapbook-plaster {
+  background-color: rgba(226, 199, 158, 0.88);
+  background-image:
+    radial-gradient(rgba(130, 96, 62, 0.22) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgba(255, 248, 236, 0.28) 0%,
+      rgba(218, 186, 140, 0.15) 50%,
+      rgba(166, 130, 88, 0.18) 100%
+    );
+  background-size: 6px 6px, 100% 100%;
+  border-top: 1px solid rgba(255, 249, 238, 0.55);
+  border-bottom: 1px solid rgba(138, 104, 68, 0.28);
+  clip-path: polygon(
+    3% 0%, 97% 0%,
+    100% 18%, 96% 36%, 100% 54%, 96% 72%, 100% 88%, 97% 100%,
+    3% 100%,
+    0% 84%, 4% 66%, 0% 48%, 4% 30%, 0% 12%
+  );
+  box-shadow: 0 2px 5px rgba(58, 39, 30, 0.2);
+}
+
+@keyframes penInkIn {
+  0% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.pen-char-inked {
+  display: inline;
+  animation: penInkIn 0.22s ease-out forwards;
+}
+
+@keyframes quillPenWrite {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(1.2px, -2.5px, 0) rotate(3.5deg); }
+}
+
+.quill-pen-writing {
+  transform-origin: bottom left;
+  animation: quillPenWrite 0.36s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Compositor-only smooth reveal for Tia's photo (zero blur rasterization stutter) */
+.photo-gentle-reveal {
+  animation: photoRevealIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes photoRevealIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Tender caption appearance */
+.caption-gentle-reveal {
+  animation: captionIn 0.8s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes captionIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hammerTapHint {
+  0%, 55%, 100% { transform: rotate(12deg) translateY(0); }
+  22% { transform: rotate(-22deg) translateY(3px); }
+  36% { transform: rotate(8deg) translateY(-1px); }
+}
+
+.animate-hammer-tap {
+  transform-box: view-box;
+  transform-origin: 85% 85%;
+  animation: hammerTapHint 1.7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fade-in {
+  animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes watchPendulumSway {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+.animate-watch-sway {
+  transform-box: view-box;
+  transform-origin: 120px 39px;
+  animation: watchPendulumSway 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes clockDropAndBreak {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(14px) rotate(-6deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(65px) rotate(16deg);
+    opacity: 0.82;
+  }
+  100% {
+    transform: translateY(150px) rotate(30deg);
+    opacity: 0;
+  }
+}
+
+.animate-clock-drop {
+  transform-box: view-box;
+  transform-origin: 120px 39px;
+  animation: clockDropAndBreak 0.72s cubic-bezier(0.5, 0, 0.8, 0.3) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes catEyeBlink {
+  0%, 43%, 47%, 91%, 95%, 100% {
+    transform: scaleY(1);
+  }
+  45%, 93% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes catEarTwitch {
+  0%, 72%, 100% {
+    transform: rotate(0deg);
+  }
+  77% {
+    transform: rotate(-6deg);
+  }
+  83% {
+    transform: rotate(2deg);
+  }
+  89% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes catTailSway {
+  0%, 100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes catBreathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.8px, 0);
+  }
+}
+
+.cat-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catEyeBlink 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cat-ear-twitch {
+  transform-box: fill-box;
+  transform-origin: 35% 88%;
+  animation: catEarTwitch 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cat-tail-sway {
+  transform-box: fill-box;
+  transform-origin: 14% 84%;
+  animation: catTailSway 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cat-breathe {
+  animation: catBreathe 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-watch-sway,
+  .animate-clock-drop,
+  .animate-hammer-tap,
+  .quill-pen-writing,
+  .photo-gentle-reveal,
+  .caption-gentle-reveal,
+  .fade-in,
+  .pen-char-inked,
+  .cat-eye-blink,
+  .cat-ear-twitch,
+  .cat-tail-sway,
+  .cat-breathe {
+    animation: none !important;
+  }
+}
