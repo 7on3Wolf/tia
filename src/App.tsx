@@ -1,11 +1,20 @@
-import React, { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import confetti from 'canvas-confetti';
-import { lofiBgm } from './audio';
-import watercolorCakeImg from './assets/images/watercolor_cake_foliage_1796494574403.jpg';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import confetti from "canvas-confetti";
+import { lofiBgm } from "./audio";
+import watercolorCakeImg from "./assets/images/watercolor_cake_foliage_1796494574403.jpg";
 
-const TIA_PHOTO_URL = '/assets/aistudio/IMG_20261206_011653_570633aa.jpg';
+const TIA_PHOTO_URL = "/assets/aistudio/IMG_20261206_011653_570633aa.jpg";
 
-const TARGET_UNLOCK_ISO = '2026-12-08T22:00:00+07:00';
+const TARGET_UNLOCK_ISO = "2026-12-08T22:00:00+07:00";
 const TARGET_UNLOCK_MS = new Date(TARGET_UNLOCK_ISO).getTime();
 
 function getWibTimeParts(utcMs: number) {
@@ -32,19 +41,41 @@ function getCountdownParts(nowMs: number) {
 // KONFIGURASI UTAMA
 // =========================================================================
 const CONFIG = {
-  letterTitle: 'Untuk Tia, di Penghujung Hari',
-  letterBody: `Happy birthday, Tia. Semoga apa pun yang kamu harapkan dan doakan segera diijabah oleh Allah SWT dalam waktu dekat.\n\nAda satu hal yang sebenarnya sudah cukup lama ingin aku sampaikan. Selama setahun ini, aku diam-diam menyimpan rasa ke kamu, lhoo.\n\nSejak pertama kali aku masuk dan melihat kamu, ada sesuatu yang berbeda. Melihat mata kamu rasanya adem kali, dan setiap melihat senyum kamu, entah kenapa selalu ada semangat lebih yang muncul.\n\nLewat surat ini, aku cuma ingin menyampaikan apa yang selama ini aku rasakan. Bukan karena aku nggak berani bilang langsung, yaa, tapi memang belum ada kesempatan yang tepat untuk kita duduk bareng dan ngobrol berdua.\n\nMenurutku, ada kalanya perasaan memang lebih baik diungkapkan daripada terus disimpan sendiri.\n\nSoal bagaimana kamu akan menanggapinya, aku serahkan sepenuhnya ke kamu. Aku menghargai apa pun jawabanmu, termasuk jika kamu memilih untuk tidak menjawab. Karena bagaimanapun, itu sepenuhnya hak kamu.\n\nSekali lagi, selamat ulang tahun ya, Tia. Semoga hari-harimu selalu dipenuhi hal-hal baik.`,
+  letterTitle: "Untuk Tia, di Penghujung Hari",
+  letterBody: `Ada satu hal ni yang sebenarnya udah lama kali pengen aku omongin, tapi bingung mau mulai dari mana hehee.
+sebenrnya udah setahun lo aku mendem perasaan ini ke kamu hihi
+tapi maap ya tia aga lancang,emm gimana lgi yaa ga bisa pendem terlalu lama juga rasa ini🤭
+
+pas pertama kali aku liat kamu di depan APt belakang,waktu aku baru masuk, aku udah ke-trigger lo.Apalagi pas lihat mata plus senyum manis kamuu. hahah, rasanya mau jungkir balik aku dibuatnya. 😂
+
+Setiap lihat senyum kamu, entah kenapa aku jadi lebih semangat buat jalanin hari-hariku. Sesimpel itu, tapi efeknya lumayan juga ternyata. hahaha.
+
+Oh iya, cewek yang pernah aku ceritain ke kamu itu, yaaa... ternyata kamu orangnya, looo! Hmmm! 😤😂
+
+Sebenarnya aku juga gengsi sih ngomongnya langsung, belum lagi takut kamu malah ilfil dengernya. Wkwkwk. Makanya aku pilih sampein lewat surat kecil ini aja.
+
+Dah, itu aja la. Malu aku, nanti dikira buaya pula aku ini haha,tia semoga kamu paham maksud dan tujuan aku yaa,aku ga maksa kalo emng kmu keberatan,sengganya aku uda bisa ungkapin isi hati aku,walaupun dalam surat kecil ini hihi,dan aku sangat mengharapkan kmu jugaa ngerasain hal sama kaya aku
+
+sekali lagi, selamat ulang tahun yaa,Tia. Semoga hari-harimu selalu dipenuhi hal-hal baik, selalu bahagia, dan semoga  yang tersemogakan tersemogakan amiin
+stay healthy Tia🤍`,
 };
 
-type PageId = 'page-cover' | 'page-greeting' | 'page-gate' | 'page-letter' | `page-letter-${number}`;
-type UnlockMethod = 'time' | 'tapped' | null;
+type PageId =
+  | "page-cover"
+  | "page-greeting"
+  | "page-gate"
+  | "page-letter"
+  | `page-letter-${number}`;
+type UnlockMethod = "time" | "tapped" | null;
 
 interface LetterPageChunk {
   showTitle: boolean;
   paragraphs: string[];
 }
 
-const RAW_CONFIG_PARAGRAPHS = CONFIG.letterBody.split('\n\n').filter((p) => p.trim().length > 0);
+const RAW_CONFIG_PARAGRAPHS = CONFIG.letterBody
+  .split("\n\n")
+  .filter((p) => p.trim().length > 0);
 
 const DEFAULT_LETTER_PAGES: LetterPageChunk[] = [
   {
@@ -57,57 +88,64 @@ const DEFAULT_LETTER_PAGES: LetterPageChunk[] = [
   },
   {
     showTitle: false,
-    paragraphs: [RAW_CONFIG_PARAGRAPHS[4], RAW_CONFIG_PARAGRAPHS[5], RAW_CONFIG_PARAGRAPHS[6]],
+    paragraphs: [
+      RAW_CONFIG_PARAGRAPHS[4],
+      RAW_CONFIG_PARAGRAPHS[5],
+      RAW_CONFIG_PARAGRAPHS[6],
+    ],
   },
 ];
 
-function paginateLetterContent(stageWidth: number, stageHeight: number): LetterPageChunk[] {
+function paginateLetterContent(
+  stageWidth: number,
+  stageHeight: number,
+): LetterPageChunk[] {
   const rawParagraphs = RAW_CONFIG_PARAGRAPHS;
-  if (typeof document === 'undefined' || stageWidth <= 0 || stageHeight <= 0) {
+  if (typeof document === "undefined" || stageWidth <= 0 || stageHeight <= 0) {
     return DEFAULT_LETTER_PAGES;
   }
 
-  const isSm = typeof window !== 'undefined' && window.innerWidth >= 640;
+  const isSm = typeof window !== "undefined" && window.innerWidth >= 640;
   const horizontalPad = isSm ? 96 : 64;
   // Account for equal top/bottom sheet padding (py-5/sm:py-6) + header ornaments + footer signature + clearance
   const verticalPad = isSm ? 144 : 124;
   const contentWidth = Math.min(Math.max(180, stageWidth - horizontalPad), 576);
   const maxHeight = Math.max(140, stageHeight - verticalPad);
 
-  const measureBox = document.createElement('div');
-  measureBox.style.position = 'fixed';
-  measureBox.style.left = '-99999px';
-  measureBox.style.top = '0';
-  measureBox.style.visibility = 'hidden';
-  measureBox.style.pointerEvents = 'none';
+  const measureBox = document.createElement("div");
+  measureBox.style.position = "fixed";
+  measureBox.style.left = "-99999px";
+  measureBox.style.top = "0";
+  measureBox.style.visibility = "hidden";
+  measureBox.style.pointerEvents = "none";
   measureBox.style.width = `${contentWidth}px`;
-  measureBox.style.boxSizing = 'border-box';
+  measureBox.style.boxSizing = "border-box";
   document.body.appendChild(measureBox);
 
   const fitsChunk = (chunk: LetterPageChunk): boolean => {
-    measureBox.innerHTML = '';
+    measureBox.innerHTML = "";
 
-    const outerWrap = document.createElement('div');
-    outerWrap.className = 'w-full max-w-xl mx-auto';
+    const outerWrap = document.createElement("div");
+    outerWrap.className = "w-full max-w-xl mx-auto";
 
     if (chunk.showTitle) {
-      const titleWrap = document.createElement('div');
-      titleWrap.className = 'text-center mb-3';
-      const titleEl = document.createElement('h2');
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "text-center mb-3";
+      const titleEl = document.createElement("h2");
       titleEl.className =
-        'font-handwriting text-[30px] sm:text-[38px] font-bold text-[#3A271E] leading-[1.08]';
+        "font-handwriting text-[30px] sm:text-[38px] font-bold text-[#3A271E] leading-[1.08]";
       titleEl.textContent = CONFIG.letterTitle;
       titleWrap.appendChild(titleEl);
       outerWrap.appendChild(titleWrap);
     }
 
     if (chunk.paragraphs.length > 0) {
-      const bodyWrap = document.createElement('div');
-      bodyWrap.className = 'font-handwriting text-left';
+      const bodyWrap = document.createElement("div");
+      bodyWrap.className = "font-handwriting text-left";
       for (let i = 0; i < chunk.paragraphs.length; i++) {
-        const p = document.createElement('p');
+        const p = document.createElement("p");
         p.className = `text-[18px] sm:text-[21px] text-[#3A271E] leading-[28px] sm:leading-[30px] ${
-          i < chunk.paragraphs.length - 1 ? 'mb-3' : 'mb-0'
+          i < chunk.paragraphs.length - 1 ? "mb-3" : "mb-0"
         }`;
         p.textContent = chunk.paragraphs[i];
         bodyWrap.appendChild(p);
@@ -125,7 +163,12 @@ function paginateLetterContent(stageWidth: number, stageHeight: number): LetterP
 
     for (const para of rawParagraphs) {
       // 1. Try to add entire whole paragraph to current page
-      if (fitsChunk({ ...currentChunk, paragraphs: [...currentChunk.paragraphs, para] })) {
+      if (
+        fitsChunk({
+          ...currentChunk,
+          paragraphs: [...currentChunk.paragraphs, para],
+        })
+      ) {
         currentChunk.paragraphs.push(para);
         continue;
       }
@@ -144,14 +187,24 @@ function paginateLetterContent(stageWidth: number, stageHeight: number): LetterP
 
       // 2. Fallback only if a single paragraph alone exceeds an entire empty page:
       // Split paragraph cleanly at sentence boundaries (never mid-word)
-      const sentences = para.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [para];
+      const sentences = para.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [
+        para,
+      ];
       let sentenceIdx = 0;
 
       while (sentenceIdx < sentences.length) {
         let fitSentences: string[] = [];
         while (sentenceIdx < sentences.length) {
-          const testSentences = [...fitSentences, sentences[sentenceIdx].trim()].join(' ');
-          if (fitsChunk({ ...currentChunk, paragraphs: [...currentChunk.paragraphs, testSentences] })) {
+          const testSentences = [
+            ...fitSentences,
+            sentences[sentenceIdx].trim(),
+          ].join(" ");
+          if (
+            fitsChunk({
+              ...currentChunk,
+              paragraphs: [...currentChunk.paragraphs, testSentences],
+            })
+          ) {
             fitSentences.push(sentences[sentenceIdx].trim());
             sentenceIdx++;
           } else {
@@ -160,7 +213,7 @@ function paginateLetterContent(stageWidth: number, stageHeight: number): LetterP
         }
 
         if (fitSentences.length > 0) {
-          currentChunk.paragraphs.push(fitSentences.join(' '));
+          currentChunk.paragraphs.push(fitSentences.join(" "));
           if (sentenceIdx < sentences.length) {
             result.push(currentChunk);
             currentChunk = { showTitle: false, paragraphs: [] };
@@ -187,9 +240,19 @@ function paginateLetterContent(stageWidth: number, stageHeight: number): LetterP
   }
 }
 
-const ROMANCE_CONFETTI_COLORS = ['#A84A44', '#C49B66', '#54704F', '#DF9A8E', '#6A4D3E'];
+const ROMANCE_CONFETTI_COLORS = [
+  "#A84A44",
+  "#C49B66",
+  "#54704F",
+  "#DF9A8E",
+  "#6A4D3E",
+];
 
-const CandleFallbackIcon = memo(function CandleFallbackIcon({ size = 36 }: { size?: number }) {
+const CandleFallbackIcon = memo(function CandleFallbackIcon({
+  size = 36,
+}: {
+  size?: number;
+}) {
   return (
     <svg
       width={size}
@@ -207,7 +270,15 @@ const CandleFallbackIcon = memo(function CandleFallbackIcon({ size = 36 }: { siz
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <line x1="12" y1="10.7" x2="12" y2="12.7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <line
+        x1="12"
+        y1="10.7"
+        x2="12"
+        y2="12.7"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       <rect
         x="8.4"
         y="12.7"
@@ -218,7 +289,12 @@ const CandleFallbackIcon = memo(function CandleFallbackIcon({ size = 36 }: { siz
         stroke="currentColor"
         strokeWidth="1.5"
       />
-      <path d="M8.5 16C10.5 17 13.5 15 15.5 16" stroke="#A84A44" strokeWidth="1.2" strokeLinecap="round" />
+      <path
+        d="M8.5 16C10.5 17 13.5 15 15.5 16"
+        stroke="#A84A44"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 });
@@ -253,7 +329,13 @@ const BookSpineRings = memo(function BookSpineRings() {
     >
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
-          <linearGradient id="book-ring-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient
+            id="book-ring-metal"
+            x1="0%"
+            y1="0%"
+            x2="0%"
+            y2="100%"
+          >
             <stop offset="0%" stopColor="#6B4D2B" />
             <stop offset="28%" stopColor="#F5DFB8" />
             <stop offset="52%" stopColor="#C89E64" />
@@ -314,18 +396,76 @@ const BookMarginLine = memo(function BookMarginLine() {
 const BookPageHeader = memo(function BookPageHeader() {
   return (
     <div className="w-full max-w-4xl mx-auto flex items-center justify-between relative z-10 shrink-0">
-      <svg width="32" height="28" viewBox="0 0 46 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M17 10C16 7 19 5 18 2M23 11C22 8 25 6 24 3" stroke="#A84A44" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M10 16H30V25C30 30.5 25.5 34 20 34C14.5 34 10 30.5 10 25V16Z" fill="#EFE2D0" stroke="#4D3428" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M30 18.5H33C35.2 18.5 36.5 20 36.5 22C36.5 24 35.2 25.5 33 25.5H30" stroke="#4D3428" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M7 35.5C13 36.5 27 36.5 33 35.5" stroke="#4D3428" strokeWidth="1.4" strokeLinecap="round" />
+      <svg
+        width="32"
+        height="28"
+        viewBox="0 0 46 40"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M17 10C16 7 19 5 18 2M23 11C22 8 25 6 24 3"
+          stroke="#A84A44"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M10 16H30V25C30 30.5 25.5 34 20 34C14.5 34 10 30.5 10 25V16Z"
+          fill="#EFE2D0"
+          stroke="#4D3428"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M30 18.5H33C35.2 18.5 36.5 20 36.5 22C36.5 24 35.2 25.5 33 25.5H30"
+          stroke="#4D3428"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M7 35.5C13 36.5 27 36.5 33 35.5"
+          stroke="#4D3428"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
       </svg>
 
-      <svg width="32" height="30" viewBox="0 0 44 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M8 22L33 13L36 27L10 32L8 22Z" fill="#F3E2D0" stroke="#4D3428" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M8 22C14 15 24 11 33 13" stroke="#4D3428" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M10 27L34.5 20.5" stroke="#A84A44" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="22" cy="12" r="2.3" fill="#DF8A7B" stroke="#4D3428" strokeWidth="1.2" />
+      <svg
+        width="32"
+        height="30"
+        viewBox="0 0 44 40"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M8 22L33 13L36 27L10 32L8 22Z"
+          fill="#F3E2D0"
+          stroke="#4D3428"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M8 22C14 15 24 11 33 13"
+          stroke="#4D3428"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M10 27L34.5 20.5"
+          stroke="#A84A44"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <circle
+          cx="22"
+          cy="12"
+          r="2.3"
+          fill="#DF8A7B"
+          stroke="#4D3428"
+          strokeWidth="1.2"
+        />
       </svg>
     </div>
   );
@@ -348,29 +488,32 @@ interface PenSegment {
 }
 
 const GREETING_TITLE_SEGMENTS: PenSegment[] = [
-  { text: 'Selamat Ulang Tahun, ' },
+  { text: "Happy Birthday! " },
+
   {
-    text: 'Tia',
-    className: 'text-[#A84A44] underline decoration-[#C49B66]/65 decoration-wavy underline-offset-4',
+    text: " Mautia",
+    className:
+      "text-[#A84A44] underline decoration-[#C49B66]/65 decoration-wavy underline-offset-4",
   },
+  { text: "🥳", className: "ml-1 text-2xl" },
 ];
 
 const GREETING_BODY_SEGMENTS: PenSegment[] = [
   {
-    text: '“Selamat ulang tahun, Tia! Semoga di umur ke-27 ini, semua langkah baikmu dipermudah, selalu dilingkupi ketenangan, dan segala doa yang kamu simpan pelan-pelan diijabah. ',
+    text: "“Semoga di usia ke 27 ini, setiap langkah baikmu selalu dipermudah, hatimu senantiasa diliputi ketenangan, dan segala doa yang kamu simpan perlahan-lahan diijabah Allah SWT.”",
+    className: "text-justify",
   },
   {
-    text: 'Amin.',
-    className: 'text-[#A84A44] font-bold',
+    text: "Amin.",
+    className: "text-[#A84A44] font-bold",
   },
-  { text: '”' },
 ];
 
 const countSegmentsChars = (segments: PenSegment[]) =>
   segments.reduce((acc, seg) => acc + seg.text.length, 0);
 
-const GREETING_TITLE_TEXT = GREETING_TITLE_SEGMENTS.map((s) => s.text).join('');
-const GREETING_BODY_TEXT = GREETING_BODY_SEGMENTS.map((s) => s.text).join('');
+const GREETING_TITLE_TEXT = GREETING_TITLE_SEGMENTS.map((s) => s.text).join("");
+const GREETING_BODY_TEXT = GREETING_BODY_SEGMENTS.map((s) => s.text).join("");
 const GREETING_FULL_TEXT = GREETING_TITLE_TEXT + GREETING_BODY_TEXT;
 const GREETING_TITLE_LEN = countSegmentsChars(GREETING_TITLE_SEGMENTS);
 const TOTAL_PEN_CHARS = GREETING_FULL_TEXT.length;
@@ -424,7 +567,12 @@ function PenNibIcon() {
           strokeWidth="1.15"
           strokeLinejoin="round"
         />
-        <path d="M2.2 42.4L6.8 37.8" stroke="#2D1B13" strokeWidth="1.2" strokeLinecap="round" />
+        <path
+          d="M2.2 42.4L6.8 37.8"
+          stroke="#2D1B13"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
       </svg>
     </span>
   );
@@ -443,7 +591,10 @@ interface ParsedSegment {
   tokens: ParsedToken[];
 }
 
-function parseSegments(segments: PenSegment[], startOffset: number): ParsedSegment[] {
+function parseSegments(
+  segments: PenSegment[],
+  startOffset: number,
+): ParsedSegment[] {
   let cursor = startOffset;
   return segments.map((seg) => {
     const rawTokens = seg.text.split(/(\s+)/);
@@ -478,7 +629,10 @@ const PenWrittenText = memo(function PenWrittenText({
   visibleCount: number;
   isWriting: boolean;
 }) {
-  const parsed = useMemo(() => parseSegments(segments, startOffset), [segments, startOffset]);
+  const parsed = useMemo(
+    () => parseSegments(segments, startOffset),
+    [segments, startOffset],
+  );
 
   return (
     <>
@@ -506,7 +660,10 @@ const PenWrittenText = memo(function PenWrittenText({
                   {tok.token}
                 </span>
               ) : (
-                <span key={tokIdx} className="inline-block whitespace-nowrap opacity-0">
+                <span
+                  key={tokIdx}
+                  className="inline-block whitespace-nowrap opacity-0"
+                >
                   {tok.token}
                 </span>
               );
@@ -522,7 +679,9 @@ const PenWrittenText = memo(function PenWrittenText({
                     const isCurrent = isWriting && charIdx === visibleCount - 1;
                     return (
                       <React.Fragment key={cIdx}>
-                        <span className={visible ? 'opacity-100' : 'opacity-0'}>{ch}</span>
+                        <span className={visible ? "opacity-100" : "opacity-0"}>
+                          {ch}
+                        </span>
                         {isCurrent && <PenNibIcon />}
                       </React.Fragment>
                     );
@@ -539,7 +698,11 @@ const PenWrittenText = memo(function PenWrittenText({
                   const isCurrent = isWriting && charIdx === visibleCount - 1;
                   return (
                     <React.Fragment key={cIdx}>
-                      <span className={visible ? 'pen-char-inked' : 'opacity-0'}>{ch}</span>
+                      <span
+                        className={visible ? "pen-char-inked" : "opacity-0"}
+                      >
+                        {ch}
+                      </span>
                       {isCurrent && <PenNibIcon />}
                     </React.Fragment>
                   );
@@ -566,7 +729,7 @@ const GreetingPenSection = memo(function GreetingPenSection({
   onComplete: () => void;
 }) {
   const [charIdx, setCharIdx] = useState<number>(() =>
-    alreadyComplete ? TOTAL_PEN_CHARS : Math.max(0, progressRef.current)
+    alreadyComplete ? TOTAL_PEN_CHARS : Math.max(0, progressRef.current),
   );
 
   useEffect(() => {
@@ -597,9 +760,9 @@ const GreetingPenSection = memo(function GreetingPenSection({
     let delay = 42;
     if (charIdx === GREETING_TITLE_LEN) {
       delay = 480; // natural thoughtful pause after title
-    } else if (justWrittenChar === '.' || justWrittenChar === '!') {
+    } else if (justWrittenChar === "." || justWrittenChar === "!") {
       delay = 320; // pause right after period/exclamation
-    } else if (justWrittenChar === ',') {
+    } else if (justWrittenChar === ",") {
       delay = 180; // pause right after comma
     }
 
@@ -655,11 +818,11 @@ const LetterPenContent = memo(function LetterPenContent({
   alreadyComplete: boolean;
   onComplete: (id: PageId) => void;
 }) {
-  const titleText = letterChunk.showTitle ? CONFIG.letterTitle : '';
+  const titleText = letterChunk.showTitle ? CONFIG.letterTitle : "";
   const titleLen = letterChunk.showTitle ? titleText.length : 0;
   const titleSegments = useMemo<PenSegment[]>(
     () => (letterChunk.showTitle ? [{ text: titleText }] : []),
-    [letterChunk.showTitle, titleText]
+    [letterChunk.showTitle, titleText],
   );
 
   const paragraphs = letterChunk.paragraphs;
@@ -678,12 +841,13 @@ const LetterPenContent = memo(function LetterPenContent({
     });
   }, [paragraphs]);
 
-  const totalBodyLen = paraMeta.length > 0 ? paraMeta[paraMeta.length - 1].end : 0;
+  const totalBodyLen =
+    paraMeta.length > 0 ? paraMeta[paraMeta.length - 1].end : 0;
   const titleOffset = letterChunk.showTitle ? titleLen + 1 : 0;
   const totalLen = titleOffset + totalBodyLen;
 
   const [visibleCount, setVisibleCount] = useState<number>(() =>
-    alreadyComplete ? totalLen : (progressRef.current[pageId] ?? 0)
+    alreadyComplete ? totalLen : (progressRef.current[pageId] ?? 0),
   );
 
   useEffect(() => {
@@ -714,22 +878,24 @@ const LetterPenContent = memo(function LetterPenContent({
 
     if (letterChunk.showTitle && visibleCount < titleLen) {
       const justWritten = titleText[visibleCount - 1];
-      if (justWritten === '.' || justWritten === '!') delay = 320;
-      else if (justWritten === ',') delay = 180;
+      if (justWritten === "." || justWritten === "!") delay = 320;
+      else if (justWritten === ",") delay = 180;
     } else if (letterChunk.showTitle && visibleCount === titleLen) {
       delay = 480; // natural pause between title and letter body
     } else {
       const bodyCursor = visibleCount - titleOffset;
       const writtenCursor = bodyCursor - 1;
-      const active = paraMeta.find((m) => writtenCursor >= m.start && writtenCursor < m.end);
+      const active = paraMeta.find(
+        (m) => writtenCursor >= m.start && writtenCursor < m.end,
+      );
       if (active) {
         const charIdx = writtenCursor - active.start;
         const justWritten = active.text[charIdx];
         if (charIdx === active.length - 1) {
           delay = 450; // pause right after paragraph finishes
-        } else if (justWritten === '.' || justWritten === '!') {
+        } else if (justWritten === "." || justWritten === "!") {
           delay = 320; // pause right after period
-        } else if (justWritten === ',') {
+        } else if (justWritten === ",") {
           delay = 180; // pause right after comma
         }
       }
@@ -757,7 +923,8 @@ const LetterPenContent = memo(function LetterPenContent({
     visibleCount,
   ]);
 
-  const isChunkWriting = isActive && visibleCount > 0 && visibleCount < totalLen;
+  const isChunkWriting =
+    isActive && visibleCount > 0 && visibleCount < totalLen;
   const isTitleWriting = isChunkWriting && visibleCount <= titleLen;
   const bodyCursor = Math.max(0, visibleCount - titleOffset);
 
@@ -780,11 +947,16 @@ const LetterPenContent = memo(function LetterPenContent({
       )}
 
       <div
-        id={letterIdx === 0 ? 'letter-content' : `letter-content-${letterIdx + 1}`}
+        id={
+          letterIdx === 0 ? "letter-content" : `letter-content-${letterIdx + 1}`
+        }
         className="font-handwriting text-left"
       >
         {paraMeta.map((meta, pIdx) => {
-          const pVisible = Math.max(0, Math.min(meta.length, bodyCursor - meta.start));
+          const pVisible = Math.max(
+            0,
+            Math.min(meta.length, bodyCursor - meta.start),
+          );
           const isParaWriting =
             isChunkWriting && bodyCursor > meta.start && bodyCursor <= meta.end;
 
@@ -792,7 +964,7 @@ const LetterPenContent = memo(function LetterPenContent({
             <p
               key={pIdx}
               className={`text-[18px] sm:text-[21px] text-[#3A271E] leading-[28px] sm:leading-[30px] ${
-                pIdx < paraMeta.length - 1 ? 'mb-3' : 'mb-0'
+                pIdx < paraMeta.length - 1 ? "mb-3" : "mb-0"
               }`}
             >
               <PenWrittenText
@@ -816,7 +988,7 @@ function buildChainLinks(
   y1: number,
   x2: number,
   y2: number,
-  steps: number
+  steps: number,
 ) {
   return Array.from({ length: steps }, (_, i) => {
     const t = (i + 0.5) / steps;
@@ -875,16 +1047,49 @@ const StaticWatchChain = memo(function StaticWatchChain({
       />
 
       {[...LEFT_WATCH_CHAIN, ...RIGHT_WATCH_CHAIN].map((link, idx) => (
-        <g key={idx} transform={`translate(${link.x} ${link.y}) rotate(${link.angle})`}>
+        <g
+          key={idx}
+          transform={`translate(${link.x} ${link.y}) rotate(${link.angle})`}
+        >
           {link.isFace ? (
             <>
-              <ellipse cx="0" cy="0" rx="4.6" ry="2.5" stroke="#5A3E30" strokeWidth="2.1" />
-              <ellipse cx="0" cy="0" rx="4.6" ry="2.5" stroke={`url(#${bezelGradId})`} strokeWidth="1.35" />
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="4.6"
+                ry="2.5"
+                stroke="#5A3E30"
+                strokeWidth="2.1"
+              />
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="4.6"
+                ry="2.5"
+                stroke={`url(#${bezelGradId})`}
+                strokeWidth="1.35"
+              />
             </>
           ) : (
             <>
-              <line x1="-3.8" y1="0" x2="3.8" y2="0" stroke="#5A3E30" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="-3.5" y1="0" x2="3.5" y2="0" stroke="#F5DFB8" strokeWidth="1.2" strokeLinecap="round" />
+              <line
+                x1="-3.8"
+                y1="0"
+                x2="3.8"
+                y2="0"
+                stroke="#5A3E30"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <line
+                x1="-3.5"
+                y1="0"
+                x2="3.5"
+                y2="0"
+                stroke="#F5DFB8"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
             </>
           )}
         </g>
@@ -892,12 +1097,26 @@ const StaticWatchChain = memo(function StaticWatchChain({
 
       {[46, 194].map((pinX) => (
         <g key={pinX}>
-          <circle cx={pinX} cy="5" r="5" fill={`url(#${bezelGradId})`} stroke="#5A3E30" strokeWidth="1.1" />
+          <circle
+            cx={pinX}
+            cy="5"
+            r="5"
+            fill={`url(#${bezelGradId})`}
+            stroke="#5A3E30"
+            strokeWidth="1.1"
+          />
           <circle cx={pinX} cy="5" r="2" fill="#A84A44" />
         </g>
       ))}
 
-      <circle cx={cx} cy="39" r="4.8" fill={`url(#${bezelGradId})`} stroke="#5A3E30" strokeWidth="1.1" />
+      <circle
+        cx={cx}
+        cy="39"
+        r="4.8"
+        fill={`url(#${bezelGradId})`}
+        stroke="#5A3E30"
+        strokeWidth="1.1"
+      />
       <circle cx={cx} cy="39" r="1.8" fill="#FFFDF8" />
     </g>
   );
@@ -915,20 +1134,94 @@ const StaticWatchDial = memo(function StaticWatchDial({
   return (
     <>
       <g transform={`translate(${cx} 47.5)`}>
-        <ellipse cx="0" cy="0" rx="2.4" ry="4.4" stroke="#5A3E30" strokeWidth="2.1" />
-        <ellipse cx="0" cy="0" rx="2.4" ry="4.4" stroke={`url(#${bezelGradId})`} strokeWidth="1.3" />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="2.4"
+          ry="4.4"
+          stroke="#5A3E30"
+          strokeWidth="2.1"
+        />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="2.4"
+          ry="4.4"
+          stroke={`url(#${bezelGradId})`}
+          strokeWidth="1.3"
+        />
       </g>
-      <line x1={cx} y1="50" x2={cx} y2="57" stroke="#5A3E30" strokeWidth="2.4" strokeLinecap="round" />
-      <line x1={cx} y1="50.5" x2={cx} y2="56.5" stroke="#F5DFB8" strokeWidth="1.1" strokeLinecap="round" />
+      <line
+        x1={cx}
+        y1="50"
+        x2={cx}
+        y2="57"
+        stroke="#5A3E30"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <line
+        x1={cx}
+        y1="50.5"
+        x2={cx}
+        y2="56.5"
+        stroke="#F5DFB8"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
 
       <circle cx={cx} cy="62" r="7.8" stroke="#5A3E30" strokeWidth="3.2" />
-      <circle cx={cx} cy="62" r="7.8" stroke={`url(#${bezelGradId})`} strokeWidth="2" />
-      <rect x={cx - 6} y="66.5" width="12" height="6.5" rx="2" fill={`url(#${bezelGradId})`} stroke="#5A3E30" strokeWidth="1" />
+      <circle
+        cx={cx}
+        cy="62"
+        r="7.8"
+        stroke={`url(#${bezelGradId})`}
+        strokeWidth="2"
+      />
+      <rect
+        x={cx - 6}
+        y="66.5"
+        width="12"
+        height="6.5"
+        rx="2"
+        fill={`url(#${bezelGradId})`}
+        stroke="#5A3E30"
+        strokeWidth="1"
+      />
 
-      <circle cx={cx} cy={cy} r="88" fill={`url(#${bezelGradId})`} stroke="#5A3E30" strokeWidth="1.2" />
-      <circle cx={cx} cy={cy} r="82" fill={`url(#${ivoryGradId})`} stroke="#8F6A3C" strokeWidth="1.2" />
-      <circle cx={cx} cy={cy} r="78" stroke="#DFC08D" strokeOpacity="0.65" strokeWidth="0.8" />
-      <circle cx={cx} cy={cy} r="41" stroke="#C49B66" strokeOpacity="0.45" strokeWidth="0.9" strokeDasharray="2 3" />
+      <circle
+        cx={cx}
+        cy={cy}
+        r="88"
+        fill={`url(#${bezelGradId})`}
+        stroke="#5A3E30"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r="82"
+        fill={`url(#${ivoryGradId})`}
+        stroke="#8F6A3C"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r="78"
+        stroke="#DFC08D"
+        strokeOpacity="0.65"
+        strokeWidth="0.8"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r="41"
+        stroke="#C49B66"
+        strokeOpacity="0.45"
+        strokeWidth="0.9"
+        strokeDasharray="2 3"
+      />
 
       {CLOCK_TICKS.map((t) => (
         <line
@@ -937,7 +1230,7 @@ const StaticWatchDial = memo(function StaticWatchDial({
           y1={t.y1}
           x2={t.x2}
           y2={t.y2}
-          stroke={t.isTarget10 ? '#A84A44' : t.isHour ? '#4D3428' : '#8C705E'}
+          stroke={t.isTarget10 ? "#A84A44" : t.isHour ? "#4D3428" : "#8C705E"}
           strokeOpacity={t.isHour ? 0.9 : 0.5}
           strokeWidth={t.isTarget10 ? 2.2 : t.isHour ? 1.5 : 0.9}
           strokeLinecap="round"
@@ -951,10 +1244,10 @@ const StaticWatchDial = memo(function StaticWatchDial({
           y={n.y}
           textAnchor="middle"
           dominantBaseline="central"
-          fill={n.isTen ? '#A84A44' : '#3A271E'}
+          fill={n.isTen ? "#A84A44" : "#3A271E"}
           className="font-handwriting select-none"
           style={{
-            fontSize: n.isTen ? '17.5px' : '15px',
+            fontSize: n.isTen ? "17.5px" : "15px",
             fontWeight: 700,
           }}
         >
@@ -990,7 +1283,7 @@ const GateLockedCard = memo(function GateLockedCard({
   onTimeUnlocked: () => void;
   gateBlockedHint: string | null;
 }) {
-  const uid = useId().replace(/:/g, '');
+  const uid = useId().replace(/:/g, "");
   const ivoryGradId = `clock-ivory-${uid}`;
   const bezelGradId = `clock-brass-${uid}`;
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -1010,7 +1303,7 @@ const GateLockedCard = memo(function GateLockedCard({
 
   const wib = getWibTimeParts(nowMs);
   const countdown = getCountdownParts(nowMs);
-  const pad2 = (n: number) => String(n).padStart(2, '0');
+  const pad2 = (n: number) => String(n).padStart(2, "0");
 
   const secondAngle = wib.seconds * 6;
   const minuteAngle = wib.minutes * 6 + wib.seconds * 0.1;
@@ -1039,9 +1332,9 @@ const GateLockedCard = memo(function GateLockedCard({
             onClockTap();
           }}
           aria-label="Ketuk jam analog 3 kali untuk memutuskan rantai dan membuka surat"
-          style={{ touchAction: 'manipulation' }}
+          style={{ touchAction: "manipulation" }}
           className={`w-full flex justify-center cursor-pointer transition-transform duration-150 outline-none relative min-h-[44px] bg-transparent border-0 p-0 ${
-            bounce ? 'scale-95' : 'hover:scale-[1.02]'
+            bounce ? "scale-95" : "hover:scale-[1.02]"
           }`}
         >
           <svg
@@ -1056,7 +1349,13 @@ const GateLockedCard = memo(function GateLockedCard({
                 <stop offset="72%" stopColor="#FAF2E4" />
                 <stop offset="100%" stopColor="#EFE0C6" />
               </radialGradient>
-              <linearGradient id={bezelGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient
+                id={bezelGradId}
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
                 <stop offset="0%" stopColor="#DFBA78" />
                 <stop offset="35%" stopColor="#F5DFB8" />
                 <stop offset="70%" stopColor="#B88B4A" />
@@ -1069,10 +1368,13 @@ const GateLockedCard = memo(function GateLockedCard({
 
             {/* Suspended Pocket Watch + Short Vertical Drop Chain */}
             <g
-              className={falling ? 'animate-clock-drop' : 'animate-watch-sway'}
-              style={{ transformOrigin: '120px 39px' }}
+              className={falling ? "animate-clock-drop" : "animate-watch-sway"}
+              style={{ transformOrigin: "120px 39px" }}
             >
-              <StaticWatchDial ivoryGradId={ivoryGradId} bezelGradId={bezelGradId} />
+              <StaticWatchDial
+                ivoryGradId={ivoryGradId}
+                bezelGradId={bezelGradId}
+              />
 
               <g transform={`rotate(${hourAngle} ${cx} ${cy})`}>
                 <path
@@ -1101,7 +1403,14 @@ const GateLockedCard = memo(function GateLockedCard({
                 <circle cx={cx} cy={cy + 12} r="2.1" fill="#A84A44" />
               </g>
 
-              <circle cx={cx} cy={cy} r="4.4" fill="#DFBA78" stroke="#3A271E" strokeWidth="1.25" />
+              <circle
+                cx={cx}
+                cy={cy}
+                r="4.4"
+                fill="#DFBA78"
+                stroke="#3A271E"
+                strokeWidth="1.25"
+              />
               <circle cx={cx} cy={cy} r="1.5" fill="#A84A44" />
             </g>
           </svg>
@@ -1125,30 +1434,56 @@ const GateLockedCard = memo(function GateLockedCard({
       >
         <div className="flex items-baseline justify-center gap-2 sm:gap-3 font-romantic text-[#3A271E] tabular-nums">
           <div className="flex flex-col items-center min-w-[34px]">
-            <span className="text-xl sm:text-2xl font-semibold leading-none">{pad2(countdown.days)}</span>
-            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">Hari</span>
+            <span className="text-xl sm:text-2xl font-semibold leading-none">
+              {pad2(countdown.days)}
+            </span>
+            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">
+              Hari
+            </span>
           </div>
-          <span className="text-lg text-[#C49B66] font-light" aria-hidden="true">:</span>
+          <span
+            className="text-lg text-[#C49B66] font-light"
+            aria-hidden="true"
+          >
+            :
+          </span>
           <div className="flex flex-col items-center min-w-[34px]">
-            <span className="text-xl sm:text-2xl font-semibold leading-none">{pad2(countdown.hours)}</span>
-            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">Jam</span>
+            <span className="text-xl sm:text-2xl font-semibold leading-none">
+              {pad2(countdown.hours)}
+            </span>
+            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">
+              Jam
+            </span>
           </div>
-          <span className="text-lg text-[#C49B66] font-light" aria-hidden="true">:</span>
+          <span
+            className="text-lg text-[#C49B66] font-light"
+            aria-hidden="true"
+          >
+            :
+          </span>
           <div className="flex flex-col items-center min-w-[34px]">
-            <span className="text-xl sm:text-2xl font-semibold leading-none">{pad2(countdown.minutes)}</span>
-            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">Menit</span>
+            <span className="text-xl sm:text-2xl font-semibold leading-none">
+              {pad2(countdown.minutes)}
+            </span>
+            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">
+              Menit
+            </span>
           </div>
-          <span className="text-lg text-[#C49B66] font-light" aria-hidden="true">:</span>
+          <span
+            className="text-lg text-[#C49B66] font-light"
+            aria-hidden="true"
+          >
+            :
+          </span>
           <div className="flex flex-col items-center min-w-[34px]">
             <span className="text-xl sm:text-2xl font-semibold leading-none text-[#A84A44]">
               {pad2(countdown.seconds)}
             </span>
-            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">Detik</span>
+            <span className="text-[10px] sm:text-[11px] text-[#7A5745] mt-0.5 tracking-wide">
+              Detik
+            </span>
           </div>
         </div>
-        <p className="text-[11px] sm:text-xs text-[#7A5745]/90 mt-1.5 tracking-wide">
-          8 Desember 2026 · 22:00:00 WIB
-        </p>
       </div>
 
       {gateBlockedHint && (
@@ -1161,7 +1496,7 @@ const GateLockedCard = memo(function GateLockedCard({
 });
 
 const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
-  const uid = useId().replace(/:/g, '');
+  const uid = useId().replace(/:/g, "");
   const haloGradId = `cat-halo-${uid}`;
   return (
     <svg
@@ -1183,7 +1518,14 @@ const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
 
       {/* Soft pastel ivory aura & thin rose-gold aesthetic circular frame */}
       <circle cx="120" cy="120" r="96" fill={`url(#${haloGradId})`} />
-      <circle cx="120" cy="120" r="88" stroke="#D79E97" strokeOpacity="0.45" strokeWidth="1" />
+      <circle
+        cx="120"
+        cy="120"
+        r="88"
+        stroke="#D79E97"
+        strokeOpacity="0.45"
+        strokeWidth="1"
+      />
       <circle
         cx="120"
         cy="120"
@@ -1196,27 +1538,119 @@ const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
 
       {/* Minimalist botanical floral accents along the lower frame */}
       <g opacity="0.9">
-        <path d="M74 176C96 184 144 184 166 176" stroke="#C98D85" strokeWidth="1.2" strokeLinecap="round" />
+        <path
+          d="M74 176C96 184 144 184 166 176"
+          stroke="#C98D85"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
         {/* Tiny left blossom & sage leaves */}
-        <path d="M84 178C78 173 74 174 72 178C76 181 80 181 84 178Z" fill="#B5C7AD" stroke="#6E7E69" strokeWidth="0.8" />
+        <path
+          d="M84 178C78 173 74 174 72 178C76 181 80 181 84 178Z"
+          fill="#B5C7AD"
+          stroke="#6E7E69"
+          strokeWidth="0.8"
+        />
         <circle cx="88" cy="178" r="2" fill="#E4A88E" />
-        <circle cx="88" cy="173.5" r="2.1" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="92.3" cy="176.8" r="2.1" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="90.7" cy="181.5" r="2.1" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="85.3" cy="181.5" r="2.1" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="83.7" cy="176.8" r="2.1" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
+        <circle
+          cx="88"
+          cy="173.5"
+          r="2.1"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="92.3"
+          cy="176.8"
+          r="2.1"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="90.7"
+          cy="181.5"
+          r="2.1"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="85.3"
+          cy="181.5"
+          r="2.1"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="83.7"
+          cy="176.8"
+          r="2.1"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
         {/* Tiny right blossom & sage leaves */}
-        <path d="M156 178C162 173 166 174 168 178C164 181 160 181 156 178Z" fill="#B5C7AD" stroke="#6E7E69" strokeWidth="0.8" />
+        <path
+          d="M156 178C162 173 166 174 168 178C164 181 160 181 156 178Z"
+          fill="#B5C7AD"
+          stroke="#6E7E69"
+          strokeWidth="0.8"
+        />
         <circle cx="152" cy="178" r="1.8" fill="#E4A88E" />
-        <circle cx="152" cy="174.2" r="1.8" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="155.6" cy="176.9" r="1.8" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="154.2" cy="181.1" r="1.8" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="149.8" cy="181.1" r="1.8" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
-        <circle cx="148.4" cy="176.9" r="1.8" fill="#FBE7EB" stroke="#CF918A" strokeWidth="0.7" />
+        <circle
+          cx="152"
+          cy="174.2"
+          r="1.8"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="155.6"
+          cy="176.9"
+          r="1.8"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="154.2"
+          cy="181.1"
+          r="1.8"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="149.8"
+          cy="181.1"
+          r="1.8"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
+        <circle
+          cx="148.4"
+          cy="176.9"
+          r="1.8"
+          fill="#FBE7EB"
+          stroke="#CF918A"
+          strokeWidth="0.7"
+        />
       </g>
 
       {/* Soft ground shadow under sitting cat */}
-      <ellipse cx="120" cy="173" rx="34" ry="4.5" fill="#DFB8BF" fillOpacity="0.35" />
+      <ellipse
+        cx="120"
+        cy="173"
+        rx="34"
+        ry="4.5"
+        fill="#DFB8BF"
+        fillOpacity="0.35"
+      />
 
       {/* Gently swaying curved kitty tail */}
       <g className="cat-tail-sway">
@@ -1271,8 +1705,23 @@ const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
           strokeWidth="3.2"
           strokeLinecap="round"
         />
-        <circle cx="120" cy="126.5" r="3.4" fill="#F2CB90" stroke="#6E464E" strokeWidth="1.2" />
-        <line x1="118.4" y1="127" x2="121.6" y2="127" stroke="#6E464E" strokeWidth="0.9" strokeLinecap="round" />
+        <circle
+          cx="120"
+          cy="126.5"
+          r="3.4"
+          fill="#F2CB90"
+          stroke="#6E464E"
+          strokeWidth="1.2"
+        />
+        <line
+          x1="118.4"
+          y1="127"
+          x2="121.6"
+          y2="127"
+          stroke="#6E464E"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+        />
 
         {/* Left ear */}
         <path
@@ -1308,11 +1757,30 @@ const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
         />
 
         {/* Delicate forehead stripes */}
-        <path d="M120 71V76.5M114.5 72.5L116 77M125.5 72.5L124 77" stroke="#E5B6BE" strokeWidth="1.5" strokeLinecap="round" />
+        <path
+          d="M120 71V76.5M114.5 72.5L116 77M125.5 72.5L124 77"
+          stroke="#E5B6BE"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
 
         {/* Rosy pastel cheeks */}
-        <ellipse cx="97" cy="103" rx="5.2" ry="3.1" fill="#F5BAC6" fillOpacity="0.72" />
-        <ellipse cx="143" cy="103" rx="5.2" ry="3.1" fill="#F5BAC6" fillOpacity="0.72" />
+        <ellipse
+          cx="97"
+          cy="103"
+          rx="5.2"
+          ry="3.1"
+          fill="#F5BAC6"
+          fillOpacity="0.72"
+        />
+        <ellipse
+          cx="143"
+          cy="103"
+          rx="5.2"
+          ry="3.1"
+          fill="#F5BAC6"
+          fillOpacity="0.72"
+        />
 
         {/* Expressive blinking eyes */}
         <g className="cat-eye-blink">
@@ -1323,7 +1791,13 @@ const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
         </g>
 
         {/* Tiny pink nose & gentle 'w' kitty smile */}
-        <path d="M118.2 100.5H121.8L120 102.8Z" fill="#DF8594" stroke="#6E464E" strokeWidth="0.9" strokeLinejoin="round" />
+        <path
+          d="M118.2 100.5H121.8L120 102.8Z"
+          fill="#DF8594"
+          stroke="#6E464E"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
         <path
           d="M114.5 104.2C115.6 106.4 118.8 106.4 120 103.8C121.2 106.4 124.4 106.4 125.5 104.2"
           stroke="#6E464E"
@@ -1333,15 +1807,25 @@ const CuteCoverCatArtwork = memo(function CuteCoverCatArtwork() {
         />
 
         {/* Minimalist whiskers */}
-        <path d="M89 96L77 94M89 101L76 101.5" stroke="#B68B92" strokeWidth="1.15" strokeLinecap="round" />
-        <path d="M151 96L163 94M151 101L164 101.5" stroke="#B68B92" strokeWidth="1.15" strokeLinecap="round" />
+        <path
+          d="M89 96L77 94M89 101L76 101.5"
+          stroke="#B68B92"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+        />
+        <path
+          d="M151 96L163 94M151 101L164 101.5"
+          stroke="#B68B92"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+        />
       </g>
     </svg>
   );
 });
 
 const CoverPatternMotif = memo(function CoverPatternMotif() {
-  const uid = useId().replace(/:/g, '');
+  const uid = useId().replace(/:/g, "");
   const patternId = `cover-motif-${uid}`;
   return (
     <div
@@ -1350,9 +1834,18 @@ const CoverPatternMotif = memo(function CoverPatternMotif() {
     >
       <svg className="w-full h-full block">
         <defs>
-          <pattern id={patternId} width="68" height="68" patternUnits="userSpaceOnUse">
+          <pattern
+            id={patternId}
+            width="68"
+            height="68"
+            patternUnits="userSpaceOnUse"
+          >
             {/* Tiny minimalist cat paw print */}
-            <g transform="translate(18 20) rotate(-14)" fill="#CB8E96" fillOpacity="0.22">
+            <g
+              transform="translate(18 20) rotate(-14)"
+              fill="#CB8E96"
+              fillOpacity="0.22"
+            >
               <ellipse cx="0" cy="2.6" rx="3.1" ry="2.3" />
               <circle cx="-3.3" cy="-1.2" r="1.1" />
               <circle cx="-1.1" cy="-2.7" r="1.1" />
@@ -1360,12 +1853,26 @@ const CoverPatternMotif = memo(function CoverPatternMotif() {
               <circle cx="3.4" cy="-1.2" r="1.1" />
             </g>
             {/* Delicate 4-petal mini flower */}
-            <g transform="translate(51 51)" fill="#FFFDFB" fillOpacity="0.5" stroke="#D19991" strokeOpacity="0.28" strokeWidth="0.65">
+            <g
+              transform="translate(51 51)"
+              fill="#FFFDFB"
+              fillOpacity="0.5"
+              stroke="#D19991"
+              strokeOpacity="0.28"
+              strokeWidth="0.65"
+            >
               <circle cx="0" cy="-2.4" r="1.3" />
               <circle cx="2.4" cy="0" r="1.3" />
               <circle cx="0" cy="2.4" r="1.3" />
               <circle cx="-2.4" cy="0" r="1.3" />
-              <circle cx="0" cy="0" r="0.9" fill="#E3A997" fillOpacity="0.45" stroke="none" />
+              <circle
+                cx="0"
+                cy="0"
+                r="0.9"
+                fill="#E3A997"
+                fillOpacity="0.45"
+                stroke="none"
+              />
             </g>
             {/* Soft cream stationery dots */}
             <circle cx="50" cy="16" r="1.4" fill="#FFFDFB" fillOpacity="0.48" />
@@ -1445,14 +1952,14 @@ const PageSheet = memo(function PageSheet({
   completedLetterPages,
   onLetterComplete,
 }: PageSheetProps) {
-  if (pageId === 'page-cover') {
+  if (pageId === "page-cover") {
     return (
       <section
         id="page-cover"
         onClick={isActivePage ? onOpenBook : undefined}
-        style={isActivePage ? { touchAction: 'manipulation' } : undefined}
+        style={isActivePage ? { touchAction: "manipulation" } : undefined}
         className={`w-full h-full book-cover-top py-5 pr-5 pl-12 sm:py-6 sm:pr-8 sm:pl-16 relative flex flex-col items-center justify-between ${
-          isActivePage ? 'cursor-pointer' : ''
+          isActivePage ? "cursor-pointer" : ""
         }`}
       >
         <BookSheetHoles />
@@ -1472,10 +1979,10 @@ const PageSheet = memo(function PageSheet({
 
         {/* Minimalist 4-Corner Botanical Flourishes (No Hearts) */}
         {[
-          'top-5 left-12 sm:top-7 sm:left-16',
-          'top-5 right-5 sm:top-7 sm:right-8 -scale-x-100',
-          'bottom-5 left-12 sm:bottom-7 sm:left-16 -scale-y-100',
-          'bottom-5 right-5 sm:bottom-7 sm:right-8 -scale-x-100 -scale-y-100',
+          "top-5 left-12 sm:top-7 sm:left-16",
+          "top-5 right-5 sm:top-7 sm:right-8 -scale-x-100",
+          "bottom-5 left-12 sm:bottom-7 sm:left-16 -scale-y-100",
+          "bottom-5 right-5 sm:bottom-7 sm:right-8 -scale-x-100 -scale-y-100",
         ].map((posClass, idx) => (
           <svg
             key={idx}
@@ -1487,18 +1994,62 @@ const PageSheet = memo(function PageSheet({
             aria-hidden="true"
             className={`pointer-events-none absolute ${posClass} w-9 h-9 sm:w-11 sm:h-11 z-10 opacity-85`}
           >
-            <path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="#CB8E86" strokeWidth="1.15" strokeLinecap="round" />
-            <path d="M5.5 18C5.5 10.5 10.5 5.5 18 5.5" stroke="#DDA7A0" strokeWidth="0.95" />
-            <circle cx="8.8" cy="8.8" r="1.5" fill="#E8B8BF" stroke="#CB8E86" strokeWidth="0.75" />
+            <path
+              d="M2 26V6C2 3.8 3.8 2 6 2H26"
+              stroke="#CB8E86"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+            />
+            <path
+              d="M5.5 18C5.5 10.5 10.5 5.5 18 5.5"
+              stroke="#DDA7A0"
+              strokeWidth="0.95"
+            />
+            <circle
+              cx="8.8"
+              cy="8.8"
+              r="1.5"
+              fill="#E8B8BF"
+              stroke="#CB8E86"
+              strokeWidth="0.75"
+            />
           </svg>
         ))}
 
         {/* Top Minimalist Botanical Vine Motif */}
-        <div className="relative z-10 pt-3 sm:pt-4 pointer-events-none" aria-hidden="true">
-          <svg width="132" height="18" viewBox="0 0 132 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 9H46" stroke="#CFA098" strokeOpacity="0.6" strokeWidth="0.9" strokeLinecap="round" />
-            <path d="M86 9H120" stroke="#CFA098" strokeOpacity="0.6" strokeWidth="0.9" strokeLinecap="round" />
-            <circle cx="66" cy="9" r="2.2" fill="#FBE7EB" stroke="#CA8E86" strokeWidth="0.85" />
+        <div
+          className="relative z-10 pt-3 sm:pt-4 pointer-events-none"
+          aria-hidden="true"
+        >
+          <svg
+            width="132"
+            height="18"
+            viewBox="0 0 132 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 9H46"
+              stroke="#CFA098"
+              strokeOpacity="0.6"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+            <path
+              d="M86 9H120"
+              stroke="#CFA098"
+              strokeOpacity="0.6"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+            <circle
+              cx="66"
+              cy="9"
+              r="2.2"
+              fill="#FBE7EB"
+              stroke="#CA8E86"
+              strokeWidth="0.85"
+            />
             <circle cx="56" cy="9" r="1.2" fill="#D8A19A" />
             <circle cx="76" cy="9" r="1.2" fill="#D8A19A" />
           </svg>
@@ -1510,11 +2061,35 @@ const PageSheet = memo(function PageSheet({
         </div>
 
         {/* Bottom Minimalist Crescent & Sparkle Motif */}
-        <div className="relative z-10 pb-3 sm:pb-4 pointer-events-none" aria-hidden="true">
-          <svg width="116" height="18" viewBox="0 0 116 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 9H42" stroke="#CFA098" strokeOpacity="0.55" strokeWidth="0.9" strokeLinecap="round" />
-            <path d="M74 9H102" stroke="#CFA098" strokeOpacity="0.55" strokeWidth="0.9" strokeLinecap="round" />
-            <path d="M58 4L59.4 7.6L63 9L59.4 10.4L58 14L56.6 10.4L53 9L56.6 7.6L58 4Z" fill="#DFABA3" />
+        <div
+          className="relative z-10 pb-3 sm:pb-4 pointer-events-none"
+          aria-hidden="true"
+        >
+          <svg
+            width="116"
+            height="18"
+            viewBox="0 0 116 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M14 9H42"
+              stroke="#CFA098"
+              strokeOpacity="0.55"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+            <path
+              d="M74 9H102"
+              stroke="#CFA098"
+              strokeOpacity="0.55"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+            <path
+              d="M58 4L59.4 7.6L63 9L59.4 10.4L58 14L56.6 10.4L53 9L56.6 7.6L58 4Z"
+              fill="#DFABA3"
+            />
             <circle cx="48" cy="9" r="1.1" fill="#CFA098" />
             <circle cx="68" cy="9" r="1.1" fill="#CFA098" />
           </svg>
@@ -1529,7 +2104,7 @@ const PageSheet = memo(function PageSheet({
     );
   }
 
-  if (pageId === 'page-greeting') {
+  if (pageId === "page-greeting") {
     return (
       <section
         id="page-greeting"
@@ -1551,9 +2126,9 @@ const PageSheet = memo(function PageSheet({
                 onCakeTap();
               }}
               aria-label="Ketuk gambar kue ulang tahun 3 kali untuk meniup lilin dan menulis ucapan"
-              style={{ touchAction: 'manipulation' }}
+              style={{ touchAction: "manipulation" }}
               className={`relative mx-auto block bg-transparent border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A84A44] transition-transform duration-150 cursor-pointer ${
-                cakeTapBounce ? 'scale-[0.95]' : 'hover:scale-[1.02]'
+                cakeTapBounce ? "scale-[0.95]" : "hover:scale-[1.02]"
               }`}
             >
               <div
@@ -1578,9 +2153,24 @@ const PageSheet = memo(function PageSheet({
                     xmlns="http://www.w3.org/2000/svg"
                     className="animate-hammer-tap"
                   >
-                    <path d="M7 28L3 26M9 32L5 33M13 33L11 37" stroke="#A84A44" strokeWidth="1.4" strokeLinecap="round" />
-                    <path d="M21 20L39 38" stroke="#4D3428" strokeWidth="5.2" strokeLinecap="round" />
-                    <path d="M21 20L39 38" stroke="#D8B37C" strokeWidth="2.8" strokeLinecap="round" />
+                    <path
+                      d="M7 28L3 26M9 32L5 33M13 33L11 37"
+                      stroke="#A84A44"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M21 20L39 38"
+                      stroke="#4D3428"
+                      strokeWidth="5.2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M21 20L39 38"
+                      stroke="#D8B37C"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                    />
                     <rect
                       x="9"
                       y="10"
@@ -1592,14 +2182,20 @@ const PageSheet = memo(function PageSheet({
                       stroke="#3A271E"
                       strokeWidth="1.6"
                     />
-                    <path d="M11 11.5L21 20.5" stroke="#F4D9D4" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" />
+                    <path
+                      d="M11 11.5L21 20.5"
+                      stroke="#F4D9D4"
+                      strokeOpacity="0.55"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
                   </svg>
                 </div>
               )}
 
               <div
                 className={`scrapbook-cake-card p-2.5 sm:p-3.5 relative transition-transform duration-700 ease-out ${
-                  cakeTapCount >= 3 ? 'rotate-0' : '-rotate-[1.6deg]'
+                  cakeTapCount >= 3 ? "rotate-0" : "-rotate-[1.6deg]"
                 }`}
               >
                 {cakeTapCount >= 3 ? (
@@ -1609,15 +2205,15 @@ const PageSheet = memo(function PageSheet({
                       alt="Foto Tia"
                       draggable={false}
                       className={`w-[144px] sm:w-[176px] lg:w-[218px] h-auto block select-none pointer-events-none ${
-                        animatePhotoReveal ? 'photo-gentle-reveal' : ''
+                        animatePhotoReveal ? "photo-gentle-reveal" : ""
                       }`}
                     />
                     <p
                       className={`font-handwriting text-xs sm:text-sm text-[#8C6450] mt-2 text-center max-w-[180px] leading-tight select-none italic ${
-                        animatePhotoReveal ? 'caption-gentle-reveal' : ''
+                        animatePhotoReveal ? "caption-gentle-reveal" : ""
                       }`}
                     >
-                      Maaf ya Tia fotonya aku ambil secara ilegal via ss IG 🙈
+                      Maaf ya fotonya aku pake tanpa izin mu 🙈
                     </p>
                   </div>
                 ) : !cakeImgError ? (
@@ -1641,14 +2237,17 @@ const PageSheet = memo(function PageSheet({
 
             {cakeTapCount < 3 && (
               <>
-                <div className="mt-4 flex items-center gap-2" aria-hidden="true">
+                <div
+                  className="mt-4 flex items-center gap-2"
+                  aria-hidden="true"
+                >
                   {[1, 2, 3].map((step) => (
                     <span
                       key={step}
                       className={`w-2 h-2 rounded-full transition-transform transition-colors duration-200 ${
                         cakeTapCount >= step
-                          ? 'bg-[#A84A44] scale-115 shadow-[0_0_6px_rgba(168,74,68,0.45)]'
-                          : 'bg-[#C49B66]/45'
+                          ? "bg-[#A84A44] scale-115 shadow-[0_0_6px_rgba(168,74,68,0.45)]"
+                          : "bg-[#C49B66]/45"
                       }`}
                     />
                   ))}
@@ -1686,7 +2285,7 @@ const PageSheet = memo(function PageSheet({
               e.stopPropagation();
               onFlipPrev();
             }}
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: "manipulation" }}
             className="absolute left-0 top-10 bottom-10 w-10 z-30 cursor-pointer outline-none bg-transparent border-0 p-0"
           />
         )}
@@ -1699,7 +2298,7 @@ const PageSheet = memo(function PageSheet({
               e.stopPropagation();
               onFlipNext();
             }}
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: "manipulation" }}
             className="group absolute right-0 bottom-0 w-12 h-12 z-30 cursor-pointer outline-none flex items-end justify-end p-2.5 bg-transparent border-0"
           >
             <span
@@ -1712,7 +2311,7 @@ const PageSheet = memo(function PageSheet({
     );
   }
 
-  if (pageId === 'page-gate') {
+  if (pageId === "page-gate") {
     return (
       <section
         id="page-gate"
@@ -1733,25 +2332,63 @@ const PageSheet = memo(function PageSheet({
               gateBlockedHint={gateBlockedHint}
             />
           ) : (
-            <div id="gate-unlocked-view" className={`text-center ${animateGateUnlock ? 'fade-in' : ''}`}>
+            <div
+              id="gate-unlocked-view"
+              className={`text-center ${animateGateUnlock ? "fade-in" : ""}`}
+            >
               <div className="flex justify-center mb-2.5" aria-hidden="true">
-                <svg width="130" height="22" viewBox="0 0 130 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M10 11H50" stroke="#C49B66" strokeOpacity="0.65" strokeWidth="1" strokeLinecap="round" />
-                  <path d="M80 11H120" stroke="#C49B66" strokeOpacity="0.65" strokeWidth="1" strokeLinecap="round" />
-                  <path d="M65 6.5L69.5 11L65 15.5L60.5 11L65 6.5Z" fill="#C49B66" fillOpacity="0.9" />
-                  <circle cx="56" cy="11" r="1.2" fill="#54704F" fillOpacity="0.8" />
-                  <circle cx="74" cy="11" r="1.2" fill="#54704F" fillOpacity="0.8" />
+                <svg
+                  width="130"
+                  height="22"
+                  viewBox="0 0 130 22"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 11H50"
+                    stroke="#C49B66"
+                    strokeOpacity="0.65"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M80 11H120"
+                    stroke="#C49B66"
+                    strokeOpacity="0.65"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M65 6.5L69.5 11L65 15.5L60.5 11L65 6.5Z"
+                    fill="#C49B66"
+                    fillOpacity="0.9"
+                  />
+                  <circle
+                    cx="56"
+                    cy="11"
+                    r="1.2"
+                    fill="#54704F"
+                    fillOpacity="0.8"
+                  />
+                  <circle
+                    cx="74"
+                    cy="11"
+                    r="1.2"
+                    fill="#54704F"
+                    fillOpacity="0.8"
+                  />
                 </svg>
               </div>
 
-              {unlockMethod === 'tapped' ? (
+              {unlockMethod === "tapped" ? (
                 <>
                   <p className="font-handwriting text-xl text-[#A84A44] mb-1">
-                    Rantai Jam Terputus
+                    Rantai jam nya kamu putusin lhoo
                   </p>
                   <h2 className="font-handwriting text-[36px] sm:text-[44px] font-bold text-[#3A271E] leading-[1.12]">
-                    kepoo yaaa 🤣😂
+                    kepoo yaaa
                   </h2>
+                  <p className="text-2xl">😂🤣</p>
                 </>
               ) : (
                 <>
@@ -1765,7 +2402,7 @@ const PageSheet = memo(function PageSheet({
               )}
 
               <p className="font-handwriting text-xl text-[#4B6846] mt-5">
-                Geser ke kiri untuk membuka suratnya ✨
+                Swipe ajaa
               </p>
             </div>
           )}
@@ -1782,7 +2419,7 @@ const PageSheet = memo(function PageSheet({
               e.stopPropagation();
               onFlipPrev();
             }}
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: "manipulation" }}
             className="absolute left-0 top-10 bottom-10 w-10 z-30 cursor-pointer outline-none bg-transparent border-0 p-0"
           />
         )}
@@ -1795,7 +2432,7 @@ const PageSheet = memo(function PageSheet({
               e.stopPropagation();
               onFlipNext();
             }}
-            style={{ touchAction: 'manipulation' }}
+            style={{ touchAction: "manipulation" }}
             className="group absolute right-0 bottom-0 w-12 h-12 z-30 cursor-pointer outline-none flex items-end justify-end p-2.5 bg-transparent border-0"
           >
             <span
@@ -1842,7 +2479,7 @@ const PageSheet = memo(function PageSheet({
             e.stopPropagation();
             onFlipPrev();
           }}
-          style={{ touchAction: 'manipulation' }}
+          style={{ touchAction: "manipulation" }}
           className="absolute left-0 top-10 bottom-10 w-10 z-30 cursor-pointer outline-none bg-transparent border-0 p-0"
         />
       )}
@@ -1855,7 +2492,7 @@ const PageSheet = memo(function PageSheet({
             e.stopPropagation();
             onFlipNext();
           }}
-          style={{ touchAction: 'manipulation' }}
+          style={{ touchAction: "manipulation" }}
           className="group absolute right-0 bottom-0 w-12 h-12 z-30 cursor-pointer outline-none flex items-end justify-end p-2.5 bg-transparent border-0"
         >
           <span
@@ -1868,13 +2505,13 @@ const PageSheet = memo(function PageSheet({
   );
 });
 
-type FlipDirection = 'forward' | 'backward';
+type FlipDirection = "forward" | "backward";
 
 interface FlipSession {
   mode: FlipDirection;
   fromPage: PageId;
   toPage: PageId;
-  phase: 'dragging' | 'settling';
+  phase: "dragging" | "settling";
   startProgress: number;
   targetProgress: number;
 }
@@ -1883,20 +2520,23 @@ const LEAF_MAX_ANGLE = 102;
 
 function getLeafVisuals(mode: FlipDirection, progress: number) {
   const clamped = Math.min(1, Math.max(0, progress));
-  const angle = mode === 'forward' ? -clamped * LEAF_MAX_ANGLE : -LEAF_MAX_ANGLE + clamped * LEAF_MAX_ANGLE;
+  const angle =
+    mode === "forward"
+      ? -clamped * LEAF_MAX_ANGLE
+      : -LEAF_MAX_ANGLE + clamped * LEAF_MAX_ANGLE;
   const opacity =
-    mode === 'forward'
+    mode === "forward"
       ? clamped <= 0.58
         ? 1
         : Math.max(0, 1 - (clamped - 0.58) / 0.42)
       : Math.min(1, 0.22 + clamped * 1.12);
   const underShadowOpacity =
-    mode === 'forward' ? 0.26 * (1 - clamped) : 0.24 * clamped;
+    mode === "forward" ? 0.26 * (1 - clamped) : 0.24 * clamped;
   return { angle, opacity, underShadowOpacity };
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageId>('page-cover');
+  const [currentPage, setCurrentPage] = useState<PageId>("page-cover");
   const [flipSession, setFlipSession] = useState<FlipSession | null>(null);
   const [lockedNudge, setLockedNudge] = useState(false);
 
@@ -1905,7 +2545,9 @@ export default function App() {
   const [cakeTapBounce, setCakeTapBounce] = useState(false);
   const [cakeImgError, setCakeImgError] = useState(false);
   const [photoAnimating, setPhotoAnimating] = useState(false);
-  const [greetingBlockedHint, setGreetingBlockedHint] = useState<string | null>(null);
+  const [greetingBlockedHint, setGreetingBlockedHint] = useState<string | null>(
+    null,
+  );
   const [greetingWritten, setGreetingWritten] = useState(false);
   const greetingPenRef = useRef(0);
 
@@ -1915,14 +2557,17 @@ export default function App() {
   const [clockDropped, setClockDropped] = useState(false);
   const [clockTapBounce, setClockTapBounce] = useState(false);
   const [isTimeReached, setIsTimeReached] = useState<boolean>(
-    () => Date.now() >= TARGET_UNLOCK_MS
+    () => Date.now() >= TARGET_UNLOCK_MS,
   );
   const [gateJustUnlocked, setGateJustUnlocked] = useState(false);
   const [gateBlockedHint, setGateBlockedHint] = useState<string | null>(null);
 
   // Letter Pagination & Pen Completion State
-  const [letterPages, setLetterPages] = useState<LetterPageChunk[]>(DEFAULT_LETTER_PAGES);
-  const [completedLetterPages, setCompletedLetterPages] = useState<Record<string, boolean>>({});
+  const [letterPages, setLetterPages] =
+    useState<LetterPageChunk[]>(DEFAULT_LETTER_PAGES);
+  const [completedLetterPages, setCompletedLetterPages] = useState<
+    Record<string, boolean>
+  >({});
   const letterProgressRef = useRef<Record<string, number>>({});
 
   // Lightweight GPU DOM Refs
@@ -1942,7 +2587,7 @@ export default function App() {
   const dragRef = useRef<{
     active: boolean;
     pointerId: number | null;
-    lockedAxis: 'none' | 'x' | 'y';
+    lockedAxis: "none" | "x" | "y";
     startX: number;
     startY: number;
     lastX: number;
@@ -1953,7 +2598,7 @@ export default function App() {
   }>({
     active: false,
     pointerId: null,
-    lockedAxis: 'none',
+    lockedAxis: "none",
     startX: 0,
     startY: 0,
     lastX: 0,
@@ -1964,17 +2609,24 @@ export default function App() {
   });
 
   const letterPageIds = useMemo<PageId[]>(
-    () => letterPages.map((_, i): PageId => (i === 0 ? 'page-letter' : `page-letter-${i + 1}`)),
-    [letterPages]
+    () =>
+      letterPages.map(
+        (_, i): PageId => (i === 0 ? "page-letter" : `page-letter-${i + 1}`),
+      ),
+    [letterPages],
   );
 
   const pages = useMemo<PageId[]>(
-    () => ['page-cover', 'page-greeting', 'page-gate', ...letterPageIds],
-    [letterPageIds]
+    () => ["page-cover", "page-greeting", "page-gate", ...letterPageIds],
+    [letterPageIds],
   );
 
   const isGateUnlocked = clockDropped || isTimeReached;
-  const unlockMethod: UnlockMethod = clockDropped ? 'tapped' : isTimeReached ? 'time' : null;
+  const unlockMethod: UnlockMethod = clockDropped
+    ? "tapped"
+    : isTimeReached
+      ? "time"
+      : null;
 
   // Preload & pre-decode both photographs at startup so reveals & flips never stall
   useEffect(() => {
@@ -1988,15 +2640,15 @@ export default function App() {
   }, []);
 
   const commitPageChange = useCallback((nextPage: PageId) => {
-    if (nextPage === 'page-cover') {
+    if (nextPage === "page-cover") {
       setCakeTapCount(0);
       setPhotoAnimating(false);
       setGreetingWritten(false);
       greetingPenRef.current = 0;
-    } else if (nextPage !== 'page-greeting') {
+    } else if (nextPage !== "page-greeting") {
       setPhotoAnimating(false);
     }
-    if (nextPage !== 'page-gate') {
+    if (nextPage !== "page-gate") {
       setGateJustUnlocked(false);
     }
     setGreetingBlockedHint(null);
@@ -2005,10 +2657,14 @@ export default function App() {
   }, []);
 
   const triggerLockedNudge = useCallback((page: PageId) => {
-    if (page === 'page-greeting') {
-      setGreetingBlockedHint('Ketuk gambar kue 3 kali dulu untuk membuka pesannya ya.');
-    } else if (page === 'page-gate') {
-      setGateBlockedHint('Tunggu pukul 22.00 WIB dulu ya untuk membuka suratnya.');
+    if (page === "page-greeting") {
+      setGreetingBlockedHint(
+        "Ketuk gambar kue 3 kali dulu untuk membuka pesannya ya.",
+      );
+    } else if (page === "page-gate") {
+      setGateBlockedHint(
+        "Tunggu pukul 22.00 WIB dulu ya untuk membuka suratnya.",
+      );
     }
     setLockedNudge(true);
     if (nudgeTimerRef.current !== null) {
@@ -2030,7 +2686,9 @@ export default function App() {
   }, []);
 
   const handleLetterComplete = useCallback((id: PageId) => {
-    setCompletedLetterPages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+    setCompletedLetterPages((prev) =>
+      prev[id] ? prev : { ...prev, [id]: true },
+    );
   }, []);
 
   const handleCakeImgError = useCallback(() => {
@@ -2085,13 +2743,13 @@ export default function App() {
     const shadowEl = underShadowRef.current;
     if (!flipSession || !leafEl) return;
 
-    if (flipSession.phase === 'dragging') {
-      leafEl.classList.remove('book-leaf-transition');
-      shadowEl?.classList.remove('book-shadow-transition');
-      leafEl.style.transitionDuration = '';
-      leafEl.style.transitionDelay = '';
+    if (flipSession.phase === "dragging") {
+      leafEl.classList.remove("book-leaf-transition");
+      shadowEl?.classList.remove("book-shadow-transition");
+      leafEl.style.transitionDuration = "";
+      leafEl.style.transitionDelay = "";
       if (shadowEl) {
-        shadowEl.style.transitionDuration = '';
+        shadowEl.style.transitionDuration = "";
       }
       const v = getLeafVisuals(flipSession.mode, flipSession.startProgress);
       leafEl.style.transform = `rotateY(${v.angle}deg)`;
@@ -2103,12 +2761,12 @@ export default function App() {
     }
 
     // Settling phase: set initial pose, commit frame, then run slow native GPU compositor transition
-    leafEl.classList.remove('book-leaf-transition');
-    shadowEl?.classList.remove('book-shadow-transition');
-    leafEl.style.transitionDuration = '';
-    leafEl.style.transitionDelay = '';
+    leafEl.classList.remove("book-leaf-transition");
+    shadowEl?.classList.remove("book-shadow-transition");
+    leafEl.style.transitionDuration = "";
+    leafEl.style.transitionDelay = "";
     if (shadowEl) {
-      shadowEl.style.transitionDuration = '';
+      shadowEl.style.transitionDuration = "";
     }
 
     const startV = getLeafVisuals(flipSession.mode, flipSession.startProgress);
@@ -2122,33 +2780,38 @@ export default function App() {
     void leafEl.offsetWidth;
 
     const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     const isCoverFlip =
-      flipSession.fromPage === 'page-cover' || flipSession.toPage === 'page-cover';
-    const baseTransformMs = prefersReducedMotion ? 180 : isCoverFlip ? 1220 : 900;
+      flipSession.fromPage === "page-cover" ||
+      flipSession.toPage === "page-cover";
+    const baseTransformMs = prefersReducedMotion
+      ? 180
+      : isCoverFlip
+        ? 1220
+        : 900;
     const remainingRatio = Math.max(
       0.35,
-      Math.abs(flipSession.targetProgress - flipSession.startProgress)
+      Math.abs(flipSession.targetProgress - flipSession.startProgress),
     );
     const transformMs = prefersReducedMotion
       ? 180
       : Math.max(460, Math.round(baseTransformMs * remainingRatio));
     const shouldDelayFade =
       !prefersReducedMotion &&
-      flipSession.mode === 'forward' &&
+      flipSession.mode === "forward" &&
       flipSession.targetProgress === 1 &&
       flipSession.startProgress < 0.25;
     const opacityDelay = shouldDelayFade ? Math.round(transformMs * 0.42) : 0;
     const opacityMs = prefersReducedMotion
       ? 160
       : shouldDelayFade
-      ? Math.max(320, transformMs - opacityDelay)
-      : Math.max(320, Math.round(transformMs * 0.72));
+        ? Math.max(320, transformMs - opacityDelay)
+        : Math.max(320, Math.round(transformMs * 0.72));
 
     const endV = getLeafVisuals(flipSession.mode, flipSession.targetProgress);
-    leafEl.classList.add('book-leaf-transition');
-    shadowEl?.classList.add('book-shadow-transition');
+    leafEl.classList.add("book-leaf-transition");
+    shadowEl?.classList.add("book-shadow-transition");
     leafEl.style.transitionDuration = `${transformMs}ms, ${opacityMs}ms`;
     leafEl.style.transitionDelay = `0ms, ${opacityDelay}ms`;
     if (shadowEl) {
@@ -2194,7 +2857,9 @@ export default function App() {
       if (rect.width > 0 && rect.height > 0) {
         const nextChunks = paginateLetterContent(rect.width, rect.height);
         setLetterPages((prev) =>
-          JSON.stringify(prev) === JSON.stringify(nextChunks) ? prev : nextChunks
+          JSON.stringify(prev) === JSON.stringify(nextChunks)
+            ? prev
+            : nextChunks,
         );
       }
     };
@@ -2267,22 +2932,22 @@ export default function App() {
       if (wasDraggedRef.current || flipSession) return;
       const idx = pages.indexOf(currentPage);
 
-      if (direction === 'forward') {
+      if (direction === "forward") {
         if (idx >= pages.length - 1) return;
-        if (currentPage === 'page-greeting' && cakeTapCount < 3) {
-          triggerLockedNudge('page-greeting');
+        if (currentPage === "page-greeting" && cakeTapCount < 3) {
+          triggerLockedNudge("page-greeting");
           return;
         }
-        if (currentPage === 'page-gate' && !isGateUnlocked) {
-          triggerLockedNudge('page-gate');
+        if (currentPage === "page-gate" && !isGateUnlocked) {
+          triggerLockedNudge("page-gate");
           return;
         }
         dragProgressRef.current = 0;
         setFlipSession({
-          mode: 'forward',
+          mode: "forward",
           fromPage: currentPage,
           toPage: pages[idx + 1],
-          phase: 'settling',
+          phase: "settling",
           startProgress: 0,
           targetProgress: 1,
         });
@@ -2290,31 +2955,38 @@ export default function App() {
         if (idx <= 0) return;
         dragProgressRef.current = 0;
         setFlipSession({
-          mode: 'backward',
+          mode: "backward",
           fromPage: currentPage,
           toPage: pages[idx - 1],
-          phase: 'settling',
+          phase: "settling",
           startProgress: 0,
           targetProgress: 1,
         });
       }
     },
-    [cakeTapCount, currentPage, flipSession, isGateUnlocked, pages, triggerLockedNudge]
+    [
+      cakeTapCount,
+      currentPage,
+      flipSession,
+      isGateUnlocked,
+      pages,
+      triggerLockedNudge,
+    ],
   );
 
   // Keyboard arrow navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeTag = document.activeElement?.tagName;
-      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight') {
-        triggerProgrammaticFlip('forward');
-      } else if (e.key === 'ArrowLeft') {
-        triggerProgrammaticFlip('backward');
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") {
+        triggerProgrammaticFlip("forward");
+      } else if (e.key === "ArrowLeft") {
+        triggerProgrammaticFlip("backward");
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [triggerProgrammaticFlip]);
 
   // Interactive Pointer Swipe Engine (direct transform writes, 0 React re-renders during drag)
@@ -2343,7 +3015,7 @@ export default function App() {
       drag.lastX = e.clientX;
       drag.lastTime = nowTime;
 
-      if (drag.lockedAxis === 'none') {
+      if (drag.lockedAxis === "none") {
         if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 0.9) return;
 
         const idx = pages.indexOf(currentPage);
@@ -2353,8 +3025,8 @@ export default function App() {
             return;
           }
           if (
-            (currentPage === 'page-greeting' && cakeTapCount < 3) ||
-            (currentPage === 'page-gate' && !isGateUnlocked)
+            (currentPage === "page-greeting" && cakeTapCount < 3) ||
+            (currentPage === "page-gate" && !isGateUnlocked)
           ) {
             drag.active = false;
             wasDraggedRef.current = true;
@@ -2362,18 +3034,18 @@ export default function App() {
             triggerLockedNudge(currentPage);
             return;
           }
-          drag.mode = 'forward';
+          drag.mode = "forward";
           drag.toPage = pages[idx + 1];
         } else {
           if (idx <= 0) {
             drag.active = false;
             return;
           }
-          drag.mode = 'backward';
+          drag.mode = "backward";
           drag.toPage = pages[idx - 1];
         }
 
-        drag.lockedAxis = 'x';
+        drag.lockedAxis = "x";
         drag.startX = e.clientX;
         wasDraggedRef.current = true;
         dragProgressRef.current = 0;
@@ -2381,7 +3053,7 @@ export default function App() {
           mode: drag.mode,
           fromPage: currentPage,
           toPage: drag.toPage,
-          phase: 'dragging',
+          phase: "dragging",
           startProgress: 0,
           targetProgress: 0,
         });
@@ -2393,12 +3065,12 @@ export default function App() {
         }
       }
 
-      if (drag.lockedAxis === 'x' && drag.mode && leafRef.current) {
+      if (drag.lockedAxis === "x" && drag.mode && leafRef.current) {
         const activeDx = e.clientX - drag.startX;
         const stageWidth = bookStageRef.current?.clientWidth || 360;
         const flipSpan = Math.min(stageWidth * 0.55, 290);
         const progress =
-          drag.mode === 'forward'
+          drag.mode === "forward"
             ? Math.min(1, Math.max(0, -activeDx / flipSpan))
             : Math.min(1, Math.max(0, activeDx / flipSpan));
 
@@ -2418,7 +3090,7 @@ export default function App() {
       if (drag.pointerId !== null && e.pointerId !== drag.pointerId) return;
       drag.active = false;
 
-      if (drag.lockedAxis === 'x') {
+      if (drag.lockedAxis === "x") {
         try {
           if (bookStageRef.current?.hasPointerCapture?.(e.pointerId)) {
             bookStageRef.current.releasePointerCapture(e.pointerId);
@@ -2431,33 +3103,33 @@ export default function App() {
       scheduleDragReset();
 
       // Fast flick fallback
-      if (drag.lockedAxis === 'none') {
+      if (drag.lockedAxis === "none") {
         const dx = e.clientX - drag.startX;
         const dy = e.clientY - drag.startY;
         const idx = pages.indexOf(currentPage);
         if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
           if (dx < 0 && idx < pages.length - 1) {
             if (
-              (currentPage === 'page-greeting' && cakeTapCount < 3) ||
-              (currentPage === 'page-gate' && !isGateUnlocked)
+              (currentPage === "page-greeting" && cakeTapCount < 3) ||
+              (currentPage === "page-gate" && !isGateUnlocked)
             ) {
               triggerLockedNudge(currentPage);
               return;
             }
             setFlipSession({
-              mode: 'forward',
+              mode: "forward",
               fromPage: currentPage,
               toPage: pages[idx + 1],
-              phase: 'settling',
+              phase: "settling",
               startProgress: 0.04,
               targetProgress: 1,
             });
           } else if (dx > 0 && idx > 0) {
             setFlipSession({
-              mode: 'backward',
+              mode: "backward",
               fromPage: currentPage,
               toPage: pages[idx - 1],
-              phase: 'settling',
+              phase: "settling",
               startProgress: 0.04,
               targetProgress: 1,
             });
@@ -2468,7 +3140,7 @@ export default function App() {
 
       const mode = drag.mode;
       const toPage = drag.toPage;
-      drag.lockedAxis = 'none';
+      drag.lockedAxis = "none";
       drag.mode = null;
       drag.toPage = null;
 
@@ -2476,33 +3148,39 @@ export default function App() {
 
       const startProgress = dragProgressRef.current;
       const shouldComplete =
-        mode === 'forward'
-          ? startProgress > 0.24 || (startProgress > 0.1 && drag.velocityX < -0.2) || drag.velocityX < -0.4
-          : startProgress > 0.24 || (startProgress > 0.1 && drag.velocityX > 0.2) || drag.velocityX > 0.4;
+        mode === "forward"
+          ? startProgress > 0.24 ||
+            (startProgress > 0.1 && drag.velocityX < -0.2) ||
+            drag.velocityX < -0.4
+          : startProgress > 0.24 ||
+            (startProgress > 0.1 && drag.velocityX > 0.2) ||
+            drag.velocityX > 0.4;
 
       setFlipSession({
         mode,
         fromPage: currentPage,
         toPage,
-        phase: 'settling',
+        phase: "settling",
         startProgress,
         targetProgress: shouldComplete ? 1 : 0,
       });
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
     };
   }, [cakeTapCount, currentPage, isGateUnlocked, pages, triggerLockedNudge]);
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (flipSession) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
 
     if (dragResetTimerRef.current !== null) {
       window.clearTimeout(dragResetTimerRef.current);
@@ -2512,7 +3190,7 @@ export default function App() {
     dragRef.current = {
       active: true,
       pointerId: e.pointerId,
-      lockedAxis: 'none',
+      lockedAxis: "none",
       startX: e.clientX,
       startY: e.clientY,
       lastX: e.clientX,
@@ -2558,13 +3236,13 @@ export default function App() {
   }, [cakeTapCount]);
 
   const underPageId: PageId | null = flipSession
-    ? flipSession.mode === 'forward'
+    ? flipSession.mode === "forward"
       ? flipSession.toPage
       : flipSession.fromPage
     : null;
 
   const turningPageId: PageId | null = flipSession
-    ? flipSession.mode === 'forward'
+    ? flipSession.mode === "forward"
       ? flipSession.fromPage
       : flipSession.toPage
     : null;
@@ -2574,15 +3252,15 @@ export default function App() {
   const hasNext = currentIdx >= 0 && currentIdx < pages.length - 1;
 
   const handleOpenBook = useCallback(() => {
-    triggerProgrammaticFlip('forward');
+    triggerProgrammaticFlip("forward");
   }, [triggerProgrammaticFlip]);
 
   const handleFlipPrev = useCallback(() => {
-    triggerProgrammaticFlip('backward');
+    triggerProgrammaticFlip("backward");
   }, [triggerProgrammaticFlip]);
 
   const handleFlipNext = useCallback(() => {
-    triggerProgrammaticFlip('forward');
+    triggerProgrammaticFlip("forward");
   }, [triggerProgrammaticFlip]);
 
   const sharedPageProps = {
@@ -2625,7 +3303,7 @@ export default function App() {
           ref={bookStageRef}
           onPointerDown={handleStagePointerDown}
           onDragStart={(e) => e.preventDefault()}
-          className={`book-stage-3d relative w-full h-full ${lockedNudge ? 'book-locked-nudge' : ''}`}
+          className={`book-stage-3d relative w-full h-full ${lockedNudge ? "book-locked-nudge" : ""}`}
         >
           {/* Realistic 3D Stacked Paper Sheets Peeking at Outer Right & Bottom Edges */}
           <div
@@ -2647,7 +3325,11 @@ export default function App() {
           {/* Resting Page OR Lightweight GPU-Composited 3D Book Leaf Transition */}
           {!flipSession || !underPageId || !turningPageId ? (
             <div className="relative w-full h-full z-10">
-              <PageSheet pageId={currentPage} isActivePage={true} {...sharedPageProps} />
+              <PageSheet
+                pageId={currentPage}
+                isActivePage={true}
+                {...sharedPageProps}
+              />
             </div>
           ) : (
             <>
@@ -2665,9 +3347,9 @@ export default function App() {
                   className="pointer-events-none absolute inset-0 rounded-[6px_18px_18px_6px] z-30"
                   style={{
                     background:
-                      'linear-gradient(to right, rgba(42, 24, 15, 0.72) 0%, rgba(42, 24, 15, 0.25) 30%, transparent 72%)',
+                      "linear-gradient(to right, rgba(42, 24, 15, 0.72) 0%, rgba(42, 24, 15, 0.25) 30%, transparent 72%)",
                     opacity: 0,
-                    willChange: 'opacity',
+                    willChange: "opacity",
                   }}
                 />
               </div>
@@ -2677,8 +3359,8 @@ export default function App() {
                 ref={leafRef}
                 className="book-leaf-3d absolute inset-0 z-20 pointer-events-none"
                 style={{
-                  transform: `rotateY(${flipSession.mode === 'backward' ? -LEAF_MAX_ANGLE : 0}deg)`,
-                  opacity: flipSession.mode === 'backward' ? 0.22 : 1,
+                  transform: `rotateY(${flipSession.mode === "backward" ? -LEAF_MAX_ANGLE : 0}deg)`,
+                  opacity: flipSession.mode === "backward" ? 0.22 : 1,
                 }}
               >
                 <PageSheet
